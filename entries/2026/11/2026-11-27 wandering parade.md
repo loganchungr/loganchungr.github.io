@@ -12,6 +12,11 @@ it's CHRISTMAS! something strange happens to me when I set out for adventure. To
 
 something I want to note: A told us a marvelous family story over Thanksgiving dinner. One of her father's moneymaking gigs as a young boy in Santa Rosa saw him serving as a bike courier for his local newspaper. Classic enough: a paper delivery boy, but his particular station came with a legitimately world-historic, and All-American importance. For it was his responsibility every Sunday morning to bike to the home of Charles Schultz, pick up the newest completed edition of *Peanuts*, and deliver it by hand for national syndication. Schultz built an ice-skating rink on his property for his daughters to use. After he died, it became open to the public, and A grew up ice-skating there every holiday season.
 
+### a shirt that K saw
+
+![](images/peanuts-shirt-front.jpeg)
+![](images/peanuts-shirt-rear.jpeg)
+
 ---
 
 #life
