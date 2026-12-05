@@ -16,3 +16,4 @@
 ![](images/2026-12-05-df17342za.jpg)
 ![](images/2026-12-05-hrxpqs381.jpg)
 ![](images/2026-12-05-zx485t3e2.jpg)
+![](images/IMG_0304.jpeg)
