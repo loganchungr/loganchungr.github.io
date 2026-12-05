@@ -2,7 +2,7 @@
 
 ---
 
-... just like the ones I used to know. A continued week of Kanye and friendship. Breakfast with Eliza and Kyla after missing their show with Lily last night; the Grumpsters were helping close out Music Hall with Julien. A reunion with Victoria, and Lane. Hanging out with Allison, Caleb, Meredith, Adlan, a night before that back at Honore with Yvonne. And an impromptu dinner with Elaine and Christina. Sometimes it's okay to gather up the conversations and nestle the details in your heart. Something nutritious will sprout from all of this someday. It's always blooming blahblah. It's a freakishly beautiful spring day in December, almost summery. I'm dreaming of a white Christmas. And also you.
+... just like the ones I used to know. A continued week of Kanye and friendship. Breakfast with Eliza and Kyla after missing their show with Lily last night; the Grumpsters were helping close out Music Hall with Julien. A reunion with Victoria, and Lane. Hanging out with Allison, Caleb, Meredith, Adlan, a night before that back at Honore with Yvonne. And an impromptu dinner with Elaine and Christina. Sometimes it's okay to gather up the conversations and nestle the details in your heart. Something nutritious will sprout from all of this someday. It's always blooming blahblah. It's a freakishly beautiful spring day in December, almost summery. I'm dreaming of a white Christmas. And also...
 
 ![](images/2026-12-05-ke65061i2.jpg)
 ![](images/2026-12-05-5s0v2m1tl.jpg)
