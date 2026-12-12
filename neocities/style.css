@@ -1,20 +1,24 @@
-/* Loggin' Chung, Neocities edition. One stylesheet for every page. No scripts needed anywhere. */
+/* Loggin' Chung, Neocities edition. One stylesheet for every page. The only script is theme.js, the light/dark toggle. */
 @import url("https://fonts.googleapis.com/css2?family=Courier+Prime:ital,wght@0,400;0,700;1,400;1,700&display=swap");
 
 :root{
   --bg:#fffbfa; --panel:#fff8f6; --ink:#000; --muted:#6b6b6b; --line:#969696;
   --accent:#ff948f; --note:#c4544e;
+  --bgimg:none;
+  /* Dark mode's background: a blurred Pale Blue Dot under a wash of the background color, so text stays readable */
+  --dot:linear-gradient(rgb(18 22 30/.55) 0 0),url(images/pale-blue-dot.jpg);
   --font:"Courier Prime","Courier New",Courier,monospace;
   color-scheme:light;
 }
 /* Dark follows the visitor's device setting. */
 @media (prefers-color-scheme:dark){
-  :root:not([data-theme=light]){--bg:#12161e;--panel:#1b212c;--ink:#e6eaf1;--muted:#8b95a7;--line:#303949;--note:var(--accent);color-scheme:dark}
+  :root:not([data-theme=light]){--bg:#12161e;--panel:#1b212c;--ink:#e6eaf1;--muted:#8b95a7;--line:#303949;--note:var(--accent);--bgimg:var(--dot);color-scheme:dark}
 }
-:root[data-theme=dark]{--bg:#12161e;--panel:#1b212c;--ink:#e6eaf1;--muted:#8b95a7;--line:#303949;--note:var(--accent);color-scheme:dark}
+:root[data-theme=dark]{--bg:#12161e;--panel:#1b212c;--ink:#e6eaf1;--muted:#8b95a7;--line:#303949;--note:var(--accent);--bgimg:var(--dot);color-scheme:dark}
 
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font:400 1rem/1.6 var(--font)}
+body::before{content:"";position:fixed;inset:0;z-index:-1;background:var(--bgimg) center/cover no-repeat}
 main{max-width:44rem;margin:0 auto;padding:3rem 1.25rem 5rem}
 h1{font:700 clamp(2.2rem,8vw,2.75rem)/1 var(--font);margin:0 0 .5rem}
 h1 a,h1 a:hover{color:inherit;background:none;text-decoration:none}
@@ -75,3 +79,8 @@ article ol li{margin-bottom:.75rem}
 article .center{text-align:center}
 .video{width:100%;aspect-ratio:16/9;border:1px dotted var(--line);margin:0 0 1rem;display:block}
 .photos.two{grid-template-columns:repeat(2,minmax(0,1fr))}
+
+/* Light/dark toggle (theme.js adds the button) */
+.theme-toggle{position:fixed;left:1rem;bottom:1rem;z-index:5;width:2.25rem;height:2.25rem;padding:0;display:grid;place-items:center;border-radius:50%;border:1px dotted var(--line);background:var(--panel);color:var(--ink);opacity:.65;cursor:pointer}
+.theme-toggle:hover,.theme-toggle:focus-visible{opacity:1}
+.theme-toggle svg{width:1.1rem;height:1.1rem;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
