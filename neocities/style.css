@@ -68,3 +68,10 @@ details[open] summary{font-weight:700}
 .tiles img{width:100%;aspect-ratio:1;object-fit:cover;border:1px dotted var(--line);margin-bottom:.35rem}
 
 @media (max-width:30rem){.rows li{grid-template-columns:1fr;gap:0}}
+
+/* More pieces of a post */
+article .subtitle{color:var(--muted);font-style:italic;margin:-.75rem 0 1.5rem}
+article ol li{margin-bottom:.75rem}
+article .center{text-align:center}
+.video{width:100%;aspect-ratio:16/9;border:1px dotted var(--line);margin:0 0 1rem;display:block}
+.photos.two{grid-template-columns:repeat(2,minmax(0,1fr))}
