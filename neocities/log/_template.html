@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TITLE · Loggin’ Chung</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<!--
+  NEW POST
+  1. Duplicate this file as log/YYYY-MM-DD-short-name.html
+  2. Fill in the date, title and text. Delete the pieces you don't use.
+  3. Upload photos into log/ beside it, named YYYY-MM-DD-something.jpg
+  4. Add a line for it at the top of "Lately" in index.html and in log.html
+  5. Point the old newest post's "→" link at this one
+-->
+<main>
+  <h1><a href="../index.html">Loggin’ Chung</a></h1>
+  <nav><a href="../index.html">home</a><a href="../log.html" aria-current="page">log</a><a href="../listen.html">listen</a><a href="../lookout.html">lookout</a><a href="../media.html">media</a><a href="../context.html">context</a></nav>
+
+  <article>
+    <p class="muted"><time datetime="2026-12-31">Thursday, December 31, 2026</time></p>
+    <h1>TITLE</h1>
+
+    <p>Words.</p>
+
+    <!-- One photo -->
+    <img class="photo" src="2026-12-31-photo.jpg" alt="">
+
+    <!-- Several photos, as a grid of squares -->
+    <div class="photos">
+      <a href="2026-12-31-a.jpg"><img src="2026-12-31-a.jpg" alt=""></a>
+      <a href="2026-12-31-b.jpg"><img src="2026-12-31-b.jpg" alt=""></a>
+      <a href="2026-12-31-c.jpg"><img src="2026-12-31-c.jpg" alt=""></a>
+    </div>
+
+    <!-- A recording. Internet Archive: https://archive.org/download/ITEM/FILE.mp3
+         Dropbox: the share link with dl=0 changed to raw=1 -->
+    <figure class="track">
+      <figcaption>caption</figcaption>
+      <audio controls preload="none" src="https://archive.org/download/ITEM/FILE.mp3"></audio>
+    </figure>
+
+    <!-- A YouTube video -->
+    <iframe width="560" height="315" style="width:100%;height:auto;aspect-ratio:16/9;border:0" src="https://www.youtube-nocookie.com/embed/VIDEO_ID" allowfullscreen></iframe>
+
+    <p class="tags"><a href="../log.html">#life</a></p>
+  </article>
+
+  <p class="prevnext"><a href="PREVIOUS.html">← previous title</a><span></span></p>
+</main>
+</body>
+</html>
