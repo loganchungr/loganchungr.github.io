@@ -1,7 +1,7 @@
 <!-- Styles every post, old and new, the same way, and turns YouTube and audio links into players.
      Blogger: Layout → Add a Gadget → HTML/JavaScript → paste all of this in, leave the title blank, Save.
      (If your theme has no spot for gadgets, use Theme → ⋮ next to Customize → Edit HTML instead, and paste it right
-     before </body>.)
+     above the closing body tag. The CDATA marks below let Blogger's theme editor accept the script.)
 
      Writing a post:
      - Photos: Insert image as usual, at any size or alignment. A lone photo shows centered, as wide as the column.
@@ -13,7 +13,7 @@
      A link inside a sentence stays a link.
      Tapping a photo opens it full screen, with arrows (or ← →) to the post's other photos. If Blogger's own lightbox is
      turned on in Settings, turn it off so the two don't both open. -->
-<style>
+<style>/*<![CDATA[*/
 .post-body img,.post-body video{display:block;max-width:100%;height:auto;margin:0 auto 1em}
 .post-body .separator a{margin-left:0!important;margin-right:0!important}
 .post-body .yt{aspect-ratio:16/9;margin:0 0 1em;background:#000}
@@ -43,8 +43,8 @@
 #plb .prev{left:.75rem;top:50%;transform:translateY(-50%)}
 #plb .next{right:.75rem;top:50%;transform:translateY(-50%)}
 @media (max-width:40rem){#plb .pic{inset:3rem .5rem 4.5rem}#plb .prev,#plb .next{top:auto;bottom:1rem;transform:none}}
-</style>
-<script>
+/*]]>*/</style>
+<script>//<![CDATA[
 document.addEventListener("DOMContentLoaded", function(){
   var SOUND = /\.(mp3|m4a|aac|wav|ogg|oga|opus|flac)$/i, BLOCKS = "p,div,li,ul,ol,blockquote,h1,h2,h3,h4,h5,h6,table,img,iframe,video,audio,figure";
   function youtube(u){
@@ -168,4 +168,4 @@ document.addEventListener("DOMContentLoaded", function(){
     if(ev.key === "ArrowRight"){ ev.preventDefault(); show(cur + 1); }
   });
 });
-</script>
+//]]></script>
