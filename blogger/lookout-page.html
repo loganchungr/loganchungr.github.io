@@ -83,7 +83,7 @@
     }
     var a = clock(e.s), b = clock(e.e);
     if(e.s.getTime() === e.e.getTime()) return a;
-    if(dayKey(e.s) === dayKey(e.e)) return (a + "–" + b).replace(/ (am|pm)–(.*) \1$/, "–$2 $1");
+    if(dayKey(e.s) === dayKey(e.e)) return (a + "\u2013" + b).replace(/ (am|pm)\u2013(.*) \1$/, "\u2013$2 $1");
     return a + " to " + fmt({weekday: "short", month: "short", day: "numeric"}).format(e.e) + ", " + b;
   }
   function stamp(d){ return d.toISOString().replace(/[-:]/g, "").replace(/\.\d+/, ""); }
@@ -123,7 +123,7 @@
     var dates = e.allDay ? e.startKey.replace(/-/g, "") + "/" + e.endKey.replace(/-/g, "") : stamp(e.s) + "/" + stamp(e.e);
     var p = {action: "TEMPLATE", text: e.title, dates: dates, ctz: ZONE};
     if(e.where) p.location = e.where;
-    if(plain) p.details = plain.length > 1500 ? plain.slice(0, 1500) + "…" : plain;
+    if(plain) p.details = plain.length > 1500 ? plain.slice(0, 1500) + "\u2026" : plain;
     return "https://calendar.google.com/calendar/render?" + q(p);
   }
   function ics(e, plain){
@@ -227,7 +227,7 @@
     });
     order.sort();
     list.textContent = "";
-    if(failed) list.appendChild(trouble("Part of the calendar couldn’t be read just now."));
+    if(failed) list.appendChild(trouble("Part of the calendar couldn\u2019t be read just now."));
     if(!order.length){ if(!failed) list.appendChild(el("p", "none", "Nothing on the calendar right now.")); return; }
     order.forEach(function(key){
       var section = el("section", "day"); section.appendChild(el("h3", "", dayName(key)));
