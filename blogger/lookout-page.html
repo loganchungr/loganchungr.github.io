@@ -1,12 +1,4 @@
-<!-- Blogger page: "calendar" (the old lookout page). Pages → open the calendar page → switch to HTML view (the <> button),
-     replace everything with this, then paste your Google Calendar API key into KEY near the top of the script (see the
-     README for how to make one). Stay in HTML view when editing this page; switching to Compose view can mangle the script.
-
-     It lists every upcoming event from the two Google Calendars, loaded fresh from Google each time someone opens the
-     page, so a new event shows up right away. Start an event's title with * on Google Calendar to mark one you're hosting
-     or part of: it shows bold in coral brackets, and "ft. me!" shows just those. -->
 <style>
-/* No sidebar on this page: hide it and let the page use the full width. Only this page is affected. */
 .main-inner .column-left-outer,.main-inner .column-right-outer,.sidebar-container{display:none!important}
 .main-inner .columns{padding-left:0!important;padding-right:0!important}
 .main-inner .fauxcolumn-left-outer,.main-inner .fauxcolumn-right-outer{display:none!important}
@@ -62,13 +54,13 @@
 
 <script>//<![CDATA[
 (function(){
-  /* Your Google Calendar API key (see the README). It's safe on the page once it's limited to your blog's address. */
+  
   var KEY = "PASTE-YOUR-KEY-HERE";
   var CALENDARS = [
-    {id: "ddd7087ca46c0ed6a1093e107a0533299cabb504c3723cdc64848ac2f0db43fa@group.calendar.google.com", kind: "music"},  // Show Cal: Music
-    {id: "775c94df85e59d08e12d84b6bf7a3a9da8e3848e132e991e08d9a21f3d7b2571@group.calendar.google.com", kind: "other"}   // Show Cal: Screenings, Readings, Art, and Other
+    {id: "ddd7087ca46c0ed6a1093e107a0533299cabb504c3723cdc64848ac2f0db43fa@group.calendar.google.com", kind: "music"},
+    {id: "775c94df85e59d08e12d84b6bf7a3a9da8e3848e132e991e08d9a21f3d7b2571@group.calendar.google.com", kind: "other"}
   ];
-  var ZONE = "America/New_York", STEP = 25, DAYS_AHEAD = 366;  // times in New York time; 25 events at a time; a year ahead
+  var ZONE = "America/New_York", STEP = 25, DAYS_AHEAD = 366;
 
   var root = document.getElementById("lookout"), list = root.querySelector(".events");
   var $$ = function(sel){ return Array.prototype.slice.call(root.querySelectorAll(sel)); };
@@ -76,17 +68,17 @@
   function link(href, text){ var a = el("a", "", text || href); a.href = href; a.target = "_blank"; a.rel = "noopener"; return a; }
   function q(params){ return new URLSearchParams(params).toString(); }
 
-  /* ---- Dates ---- */
+  
   function fmt(o){ o.timeZone = ZONE; return new Intl.DateTimeFormat("en-US", o); }
   var keyFmt = new Intl.DateTimeFormat("en-CA", {timeZone: ZONE, year: "numeric", month: "2-digit", day: "2-digit"});
-  function dayKey(d){ return keyFmt.format(d); }  // "2026-12-19" in New York
+  function dayKey(d){ return keyFmt.format(d); }
   function local(key){ var p = key.split("-"); return new Date(+p[0], p[1] - 1, +p[2]); }
   function dayName(key){ return local(key).toLocaleDateString("en-US", {weekday: "long", month: "long", day: "numeric"}); }
   function shortDay(d){ return d.toLocaleDateString("en-US", {weekday: "short", month: "short", day: "numeric"}); }
   function clock(d){ return fmt({hour: "numeric", minute: "2-digit"}).format(d).replace(":00", "").replace(/ ([AP])M/, function(m, x){ return " " + x.toLowerCase() + "m"; }); }
   function when(e){
     if(e.allDay){
-      var last = local(e.endKey); last.setDate(last.getDate() - 1);  // an all-day event's end date is the day after it
+      var last = local(e.endKey); last.setDate(last.getDate() - 1);
       return last.getTime() > local(e.startKey).getTime() ? "all day, through " + shortDay(last) : "all day";
     }
     var a = clock(e.s), b = clock(e.e);
@@ -94,9 +86,9 @@
     if(dayKey(e.s) === dayKey(e.e)) return (a + "–" + b).replace(/ (am|pm)–(.*) \1$/, "–$2 $1");
     return a + " to " + fmt({weekday: "short", month: "short", day: "numeric"}).format(e.e) + ", " + b;
   }
-  function stamp(d){ return d.toISOString().replace(/[-:]/g, "").replace(/\.\d+/, ""); }  // 20261219T230000Z
+  function stamp(d){ return d.toISOString().replace(/[-:]/g, "").replace(/\.\d+/, ""); }
 
-  /* ---- Descriptions: Google keeps some as HTML. Keep their paragraphs, line breaks and links, and drop the rest. ---- */
+  
   function about(raw){
     var box = el("div", "about"), doc = new DOMParser().parseFromString(raw.replace(/\n/g, "\u003cbr\u003e"), "text/html");
     var p = el("p"), text = [];
@@ -104,7 +96,6 @@
     function walk(n){
       Array.prototype.forEach.call(n.childNodes, function(c){
         if(c.nodeType === 3){
-          // bare web addresses become links
           c.textContent.split(/(https?:\/\/[^\s]+[^\s.,;:!?)\]'"])/).forEach(function(part, i){
             if(i % 2) p.appendChild(link(part)); else if(part) p.appendChild(document.createTextNode(part));
           });
@@ -127,7 +118,7 @@
     return {node: box, plain: text.join("").replace(/\n{3,}/g, "\n\n").trim()};
   }
 
-  /* ---- Adding an event to your own calendar ---- */
+  
   function google(e, plain){
     var dates = e.allDay ? e.startKey.replace(/-/g, "") + "/" + e.endKey.replace(/-/g, "") : stamp(e.s) + "/" + stamp(e.e);
     var p = {action: "TEMPLATE", text: e.title, dates: dates, ctz: ZONE};
@@ -151,7 +142,7 @@
     document.body.appendChild(a); a.click(); a.remove();
   }
 
-  /* ---- One event ---- */
+  
   function eventNode(e){
     var d = el("details", "event " + e.kind + (e.mine ? " mine" : "")), s = el("summary");
     s.appendChild(el("span", "time", when(e))); s.appendChild(el("span", "what", e.title)); d.appendChild(s);
@@ -165,7 +156,7 @@
     return d;
   }
 
-  /* ---- Filters and "more": show the first STEP matching events, by whole days ---- */
+  
   var only = "", limit = STEP;
   function update(){
     var count = 0, more = false;
@@ -189,14 +180,14 @@
   });
   root.querySelector(".more button").onclick = function(){ limit += STEP; update(); };
 
-  /* The "i" opens and closes the note; clicking anywhere else or Escape closes it too */
+  
   var info = root.querySelector(".i"), blurb = root.querySelector(".blurb");
   function note(open){ blurb.hidden = !open; info.setAttribute("aria-expanded", open); }
   info.onclick = function(){ note(blurb.hidden); };
   document.addEventListener("click", function(ev){ if(!blurb.hidden) if(!ev.target.closest(".i, .blurb")) note(false); });
   document.addEventListener("keydown", function(ev){ if(ev.key === "Escape") if(!blurb.hidden){ note(false); info.focus(); } });
 
-  /* ---- Loading ---- */
+  
   var GOOGLE_PAGE = "https://calendar.google.com/calendar/embed?" + q([["ctz", ZONE], ["mode", "AGENDA"]].concat(CALENDARS.map(function(c){ return ["src", c.id]; })));
   function trouble(msg){
     var p = el("p", "none", msg + " Meanwhile, ");
@@ -230,7 +221,7 @@
     all.sort(function(a, b){ return (a.s - b.s) || a.title.localeCompare(b.title); });
     var today = dayKey(new Date()), days = {}, order = [];
     all.forEach(function(e){
-      var key = today > e.startKey ? today : e.startKey;  // something already under way is listed under today
+      var key = today > e.startKey ? today : e.startKey;
       if(!days[key]){ days[key] = []; order.push(key); }
       days[key].push(e);
     });

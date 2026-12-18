@@ -24,6 +24,9 @@ post the same way, old or new, and turns links into players. Writing a new post:
 - Audio: paste the Dropbox share link on its own line, as copied. It becomes a player captioned with the file's name.
   For another caption, type it on its own line and make it a link to the file.
 
+Keep the `<![CDATA[` and `]]>` lines at the top and bottom of the gadget's style and script: they look like comments,
+but they're what lets the code go into Theme → Edit HTML if it ever moves there.
+
 Imported posts are written the same way, and the gadget rebuilds their photo grids just as the old site had them.
 
 ## Pages
@@ -33,6 +36,10 @@ Pages → New page → switch to HTML view (the `<>` button) and paste in:
 - `contact-page.html`: Instagram and email (title it "contact")
 
 Stay in HTML view when editing these pages; switching to Compose view can mangle their scripts.
+
+On the about page, each work is one `<div class="work">` block: copy one to add a work, or delete one to remove it. Keep
+each ↗ outside its link (`<a href="…">listen</a> ↗`), or the gadget turns a lone YouTube link into a player. All three
+pages hide the sidebar for themselves only.
 
 ### The calendar's API key (one time, free)
 The calendar page loads the events from Google each time it's opened, so new events show up right away. Google asks for
