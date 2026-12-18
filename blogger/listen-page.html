@@ -126,9 +126,9 @@
   function show(n){
     listed = Math.min(n, TRACKS.length);
     var total = {}, months = [];
-    TRACKS.forEach(function(t){ var k = t.date.slice(0, 7); total[k] = (total[k] || 0) + 1; });
+    TRACKS.forEach(function(t){ var k = t.when.slice(0, 7); total[k] = (total[k] || 0) + 1; });
     TRACKS.slice(0, listed).forEach(function(t, i){
-      var k = t.date.slice(0, 7), last = months[months.length - 1];
+      var k = t.when.slice(0, 7), last = months[months.length - 1];
       if(last) if(last.key === k){ last.items.push(i); return; }
       months.push({key: k, items: [i]});
     });
@@ -198,7 +198,8 @@
   ear.addEventListener("ended", function(){ if(pressed(onward)) step(1); else mark(); });
 
   load(1, []).then(function(found){
-    TRACKS = found;
+    found.forEach(function(t, n){ t.when = t.rec || t.date; t.n = n; });
+    TRACKS = found.sort(function(a, b){ return b.when.localeCompare(a.when) || a.n - b.n; });
     if(!TRACKS.length){ list.textContent = ""; list.appendChild(el("p", "note", "Nothing to listen to yet.")); return; }
     playlist = TRACKS.map(function(t, i){ return i; });
     root.querySelector(".count").textContent = TRACKS.length + (TRACKS.length === 1 ? " track" : " tracks");

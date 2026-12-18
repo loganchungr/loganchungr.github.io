@@ -34,7 +34,8 @@ Pages → New page → switch to HTML view (the `<>` button) and paste in:
 - `lookout-page.html`: the calendar (title it "calendar"). It needs a Google Calendar API key; see below.
 - `about-page.html`: about you and your selected work, one row per work (title it "about")
 - `contact-page.html`: Instagram and email (title it "contact")
-- `listen-page.html`: every audio track posted to the blog, newest first, by month, in one player (title it "listen").
+- `listen-page.html`: every audio track posted to the blog, newest recording first, by month, in one player (title it
+  "listen"). A track whose filename has no recording date (`26.11-14-…`) goes by its post's date.
   It reads the blog's own feed, so new posts' audio shows up by itself. It needs **Settings → Site feed → Allow blog
   feed** set to **Full**.
 
