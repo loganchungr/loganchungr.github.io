@@ -1,0 +1,61 @@
+<!-- Styles every post, old and new, the same way, and turns YouTube and audio links into players.
+     Blogger: Layout → Add a Gadget → HTML/JavaScript → paste all of this in, leave the title blank, Save.
+     (If your theme has no spot for gadgets, use Theme → ⋮ next to Customize → Edit HTML instead, and paste it right
+     before </body>.)
+
+     Writing a post:
+     - Photos: Insert image as usual. They show one after another, centered, as wide as the column.
+     - YouTube: paste the link from YouTube's Share button on its own line.
+     - Audio: paste the Dropbox share link to the .mp3 (or .m4a, .wav…) on its own line, as copied. It plays in a dotted box
+       captioned with the file's name. To caption it something else, type the caption on its own line, select it and
+       make it a link to the file.
+     A link inside a sentence stays a link. -->
+<style>
+.post-body img,.post-body video{display:block;max-width:100%;height:auto;margin:0 auto 1em}
+.post-body .separator a{margin-left:0!important;margin-right:0!important}
+.post-body .yt{aspect-ratio:16/9;margin:0 0 1em;background:#000}
+.post-body .yt iframe,.post-body iframe.BLOG_video_class{display:block;width:100%;height:100%;aspect-ratio:16/9;border:0}
+.post-body .track{margin:0 0 1em;padding:.75em .9em .8em;border:1px dotted #999}
+.post-body .track figcaption{font-size:.8em;margin:0 0 .5em;overflow-wrap:anywhere}
+.post-body .track figcaption::before{content:"♪ "}
+.post-body .track audio{display:block;width:100%}
+</style>
+<script>
+document.addEventListener("DOMContentLoaded", function(){
+  var SOUND = /\.(mp3|m4a|aac|wav|ogg|oga|opus|flac)$/i, BLOCKS = "p,div,li,ul,ol,blockquote,h1,h2,h3,h4,h5,h6,table,img,iframe,video,audio,figure";
+  function youtube(u){
+    var id = /(^|\.)youtu\.be$/.test(u.hostname) ? u.pathname.slice(1)
+      : /(^|\.)youtube\.com$/.test(u.hostname) ? (u.pathname === "/watch" ? u.searchParams.get("v") : (u.pathname.match(/^\/(?:shorts|live|embed)\/([^/]+)/) || [])[1]) : "";
+    if(!/^[\w-]{11}$/.test(id || "")) return null;
+    var t = (u.searchParams.get("t") || u.searchParams.get("start") || "").match(/^(?:(\d+)h)?(?:(\d+)m)?(?:(\d+)s?)?$/);
+    var start = t ? (+t[1] || 0) * 3600 + (+t[2] || 0) * 60 + (+t[3] || 0) : 0;
+    var box = document.createElement("div"); box.className = "yt";
+    box.innerHTML = '<iframe src="https://www.youtube-nocookie.com/embed/' + id + '?rel=0' + (start ? "&start=" + start : "") +
+      '" title="YouTube video" loading="lazy" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>';
+    return box;
+  }
+  function audio(u, text){
+    if(!SOUND.test(u.pathname)) return null;
+    if(/(^|\.)dropbox\.com$/.test(u.hostname)){ u.searchParams.delete("dl"); u.searchParams.set("raw", "1"); }  // play the file, not Dropbox's page
+    var name = u.pathname.split("/").pop();
+    try{ name = decodeURIComponent(name); }catch(e){}
+    var fig = document.createElement("figure"), cap = document.createElement("figcaption"), player = document.createElement("audio");
+    fig.className = "track";
+    cap.textContent = text && !/^https?:\/\//.test(text) ? text : name.replace(SOUND, "").replace(/[_+]/g, " ");
+    player.controls = true; player.preload = "none"; player.src = u.href;
+    fig.appendChild(cap); fig.appendChild(player);
+    return fig;
+  }
+  // Every line in a post or page that's nothing but one link (or one bare address)
+  Array.prototype.forEach.call(document.querySelectorAll(".post-body p, .post-body div"), function(el){
+    if(el.querySelector(BLOCKS)) return;
+    var links = el.querySelectorAll("a"), text = el.textContent.trim();
+    if(links.length > 1 || links.length === 1 && links[0].textContent.trim() !== text) return;
+    var href = links.length ? links[0].href : text, u;
+    if(!/^https?:\/\/\S+$/.test(href)) return;
+    try{ u = new URL(href); }catch(e){ return; }
+    var player = youtube(u) || audio(u, text);
+    if(player) el.parentNode.replaceChild(player, el);
+  });
+});
+</script>

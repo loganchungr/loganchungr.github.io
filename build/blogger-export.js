@@ -5,14 +5,16 @@
      node build/blogger-export.js
    It writes blogger/blogger-import.xml, which Blogger reads at Settings → Manage blog → Import content.
 
-   It takes the posts exactly as the site shows them (_site/posts/*.html and _site/posts.json), so every site rule
-   (photo grids, YouTube lines, audio players, quotes) carries over. What changes for Blogger:
-   - Photos, videos and audio files in the repo are linked at PHOTO_BASE (below), since Blogger's import doesn't upload them.
+   Posts are written as plain HTML, the way Blogger's own editor writes them, so imported and new posts look and work the
+   same. All styling, and turning links into players, is done once for the whole blog by blogger/theme-gadget.html:
+   - Photos: one after another, each centered (no grids), as Blogger's "Insert image" does. Photos in the repo are linked
+     at PHOTO_BASE (below), since Blogger's import doesn't upload them.
+   - YouTube and audio (Dropbox or anything else): a link on its own line. The gadget turns it into a player, so a new
+     post only needs the link pasted on its own line, the same as before.
    - Hashtags become Blogger labels, and each #tag in the text links to that label's page.
-   - The styles the site kept in site.css are written onto the tags themselves, so posts look right in any Blogger theme.
    - The post's # Heading becomes the Blogger title, so it's taken out of the body. */
 const fs = require("fs"), path = require("path");
-const { esc } = require("./shared.js");
+const { esc, qa, entities } = require("./shared.js");
 
 const ROOT = path.join(__dirname, ".."), SITE = path.join(ROOT, "_site"), OUT = path.join(ROOT, "blogger");
 // Where the photos are served from once the site is off GitHub Pages: the repo's own files, which stay up as long as
@@ -23,31 +25,28 @@ const AUTHOR = "Logan Chung", BLOG = "Loggin’ Chung";
 if(!fs.existsSync(path.join(SITE, "posts.json"))){ console.error("Run node build/build.js first."); process.exit(1); }
 const { posts } = JSON.parse(fs.readFileSync(path.join(SITE, "posts.json"), "utf8"));
 
-const S = {  // site.css and index.html's post styles, inline
-  img: "display:block;max-width:100%;height:auto;margin:0 auto 1em",
-  grid: n => `display:grid;grid-template-columns:repeat(${n},minmax(0,1fr));gap:.35rem;margin:0 0 1em`,
-  cell: "display:block;width:100%;aspect-ratio:1;object-fit:cover;margin:0",
-  video: "position:relative;aspect-ratio:16/9;margin:0 0 1em;background:#000",
-  frame: "display:block;width:100%;height:100%;border:0",
-  track: "margin:0 0 1em;padding:.75em .9em .8em;border:1px dotted #999",
-  cap: "font-size:.8em;margin:0 0 .5em",
-  audio: "display:block;width:100%",
-};
 const abs = src => /^entries\//.test(src) ? PHOTO_BASE + encodeURI(src) : src;
+const attr = (tag, name) => entities((tag.match(new RegExp(`\\b${name}="([^"]*)"`)) || [, ""])[1]);
+const line = (href, text) => `<p><a href="${qa(href)}">${esc(text || href)}</a></p>`;
 
 function convert(html){
   let body = html.match(/<article>([\s\S]*)<\/article>/)[1];
   body = body.replace(/<h1>[\s\S]*?<\/h1>\s*/, "");  // the title is Blogger's
-  body = body.replace(/(<(?:img|video|audio)\b[^>]*?\bsrc=")([^"]*)"/g, (m, a, src) => a + abs(src.replace(/&amp;/g, "&")).replace(/&/g, "&amp;") + '"');
-  // Photo grids: each square cropped like the site's
-  body = body.replace(/<div class="photos( two)?">([\s\S]*?)<\/div>/g, (m, two, inner) =>
-    `<div style="${S.grid(two ? 2 : 3)}">${inner.replace(/<(img|video)\b/g, `<$1 style="${S.cell}"`)}</div>`);
-  body = body.replace(/<(img|video)\b(?![^>]*style=)/g, `<$1 style="${S.img}"`);  // lone photos and videos
-  body = body.replace(/<div class="video">/g, `<div style="${S.video}">`).replace(/<iframe\b/g, `<iframe style="${S.frame}"`);
-  body = body.replace(/<figure class="track"><figcaption>/g, `<figure style="${S.track}"><figcaption style="${S.cap}">♪ `)
-    .replace(/<audio\b/g, `<audio style="${S.audio}"`);
+  body = body.replace(/<div class="photos(?: two)?">([\s\S]*?)<\/div>/g, "$1");  // grids become photos one after another
+  body = body.replace(/<img\b[^>]*>/g, t =>
+    `<div class="separator" style="clear: both; text-align: center;"><img alt="${qa(attr(t, "alt"))}" border="0" src="${qa(abs(attr(t, "src")))}" /></div>`);
+  body = body.replace(/<video\b[^>]*><\/video>/g, t => `<video controls="" playsinline="" preload="metadata" src="${qa(abs(attr(t, "src")))}"></video>`);
+  body = body.replace(/<div class="video"><iframe\b[^>]*><\/iframe><\/div>/g, t => {
+    const u = new URL(attr(t, "src")), id = u.pathname.split("/").pop(), start = u.searchParams.get("start");
+    return line(`https://www.youtube.com/watch?v=${id}${start ? "&t=" + start : ""}`);
+  });
+  body = body.replace(/<figure class="track"><figcaption>([\s\S]*?)<\/figcaption>(<audio\b[^>]*>)<\/audio><\/figure>/g, (m, cap, a) => {
+    const src = abs(attr(a, "src")), name = decodeURIComponent(new URL(src).pathname.split("/").pop()).replace(/\.[^.]+$/, "");
+    return line(src, entities(cap) === name.replace(/[_+]/g, " ") ? "" : entities(cap));  // no caption written: just the link
+  });
   // #tags link to the label's page on the new blog
   body = body.replace(/<a href="#" class="tag" data-tag="([^"]+)">/g, (m, t) => `<a href="/search/label/${encodeURIComponent(t)}">`);
+  body = body.replace(/ target="_blank" rel="noopener"/g, "");
   return body.trim();
 }
 

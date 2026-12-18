@@ -13,6 +13,16 @@ Photos, videos and audio aren't uploaded to Blogger. Posts link to them in this 
 `entries/` photos or the `update-2` branch**, or the pictures in old posts will break. To use another host, run the export
 with `PHOTO_BASE=https://your-host/ node build/blogger-export.js`.
 
+## Look and players (do this once)
+Layout → Add a Gadget → HTML/JavaScript → paste in `theme-gadget.html`, leave the title blank, Save. It styles every
+post the same way, old or new, and turns links into players. Writing a new post:
+- Photos: Insert image as usual. They show one after another, centered.
+- YouTube: paste the link on its own line.
+- Audio: paste the Dropbox share link on its own line, as copied. It becomes a player captioned with the file's name.
+  For another caption, type it on its own line and make it a link to the file.
+
+Imported posts are written the same way (photo grids became photos one after another), so they match.
+
 ## Pages
 Pages → New page → switch to HTML view (the `<>` button) and paste in:
 - `calendar-page.html`: the two Google Calendars, embedded (title it "lookout")
