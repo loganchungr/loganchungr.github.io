@@ -16,13 +16,15 @@ with `PHOTO_BASE=https://your-host/ node build/blogger-export.js`.
 ## Look and players (do this once)
 Layout → Add a Gadget → HTML/JavaScript → paste in `theme-gadget.html`, leave the title blank, Save. It styles every
 post the same way, old or new, and turns links into players. Writing a new post:
-- Photos: Insert image as usual. They show one after another, centered. Tapping one opens it full screen, with arrows
-  to the post's other photos (old posts too). If Blogger's own lightbox setting is on, turn it off.
+- Photos: Insert image as usual, at any size or alignment (the gadget overrides it). A lone photo shows centered, as wide
+  as the column; photos next to each other (empty lines between are fine) become a grid of squares, two side by side or
+  rows of three, as on the old site. Tapping one opens it full screen, with arrows to the post's other photos. If
+  Blogger's own lightbox setting is on, turn it off.
 - YouTube: paste the link on its own line.
 - Audio: paste the Dropbox share link on its own line, as copied. It becomes a player captioned with the file's name.
   For another caption, type it on its own line and make it a link to the file.
 
-Imported posts are written the same way (photo grids became photos one after another), so they match.
+Imported posts are written the same way, and the gadget rebuilds their photo grids just as the old site had them.
 
 ## Pages
 Pages → New page → switch to HTML view (the `<>` button) and paste in:

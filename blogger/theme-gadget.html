@@ -4,7 +4,8 @@
      before </body>.)
 
      Writing a post:
-     - Photos: Insert image as usual. They show one after another, centered, as wide as the column.
+     - Photos: Insert image as usual, at any size or alignment. A lone photo shows centered, as wide as the column.
+       Photos next to each other (empty lines between are fine) become a grid of squares: two side by side, or rows of three.
      - YouTube: paste the link from YouTube's Share button on its own line.
      - Audio: paste the Dropbox share link to the .mp3 (or .m4a, .wav…) on its own line, as copied. It plays in a dotted box
        captioned with the file's name. To caption it something else, type the caption on its own line, select it and
@@ -22,6 +23,14 @@
 .post-body .track figcaption::before{content:"♪ "}
 .post-body .track audio{display:block;width:100%}
 .post-body img{cursor:zoom-in}
+/* Photos: Blogger's own sizes, floats and padding are overridden, so every post's photos look the same */
+.post-body .separator{clear:both;text-align:center;margin:0!important;padding:0!important}
+.post-body .separator a{display:block!important;float:none!important;margin:0!important;padding:0!important;clear:none!important}
+.post-body .separator img,.post-body a>img{width:auto;height:auto;float:none!important}
+.post-body .pgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.35rem;margin:0 0 1em}
+.post-body .pgrid.two{grid-template-columns:repeat(2,minmax(0,1fr))}
+.post-body .pgrid>a{display:block;margin:0!important;padding:0!important}
+.post-body .pgrid img,.post-body .pgrid video{display:block;width:100%;height:auto;aspect-ratio:1;object-fit:cover;margin:0;padding:0;border:0}
 #plb{border:0;padding:0;margin:0;background:transparent;width:100%;max-width:none;height:100%;max-height:none}
 #plb::backdrop{background:rgb(0 0 0/.88)}
 #plb .pic{position:fixed;inset:3rem 4rem;display:flex;align-items:center;justify-content:center}
@@ -71,6 +80,60 @@ document.addEventListener("DOMContentLoaded", function(){
     try{ u = new URL(href); }catch(e){ return; }
     var player = youtube(u) || audio(u, text);
     if(player) el.parentNode.replaceChild(player, el);
+  });
+
+  /* Photos. Blogger's editor shows small copies (…/s320/photo.jpg); show a sharp copy instead. Then photos next to each
+     other, with nothing but empty lines between, become one grid of squares, as on the old site; a lone photo stays whole. */
+  var BLOGGER_IMG = /(googleusercontent\.com|bp\.blogspot\.com)\//;
+  function sharp(img){
+    var src = img.getAttribute("src") || "";
+    if(!BLOGGER_IMG.test(src)) return;
+    var big = src.replace(/\/(s\d+(-[a-z0-9-]+)?|w\d+-h\d+(-[a-z0-9-]+)?)\//, "/s1600/").replace(/=(s|w)\d+[^/]*$/, "=s1600");
+    if(big !== src){ img.removeAttribute("srcset"); img.src = big; }
+  }
+  var empty = function(n){ return !(n.textContent || "").replace(/[\s\u00a0\u200b]/g, ""); };
+  var OTHER = "iframe,audio,figure,table,ul,ol,blockquote,h1,h2,h3,h4,h5,h6,hr";
+  function blank(n){  // an empty line: whitespace, <br>, or an empty paragraph
+    if(n.nodeType === 3) return empty(n);
+    if(n.nodeType !== 1) return true;
+    return empty(n) && !n.querySelector("img,video," + OTHER) && !/^(IMG|VIDEO|HR|IFRAME)$/.test(n.tagName);
+  }
+  function photoBlock(n){  // a line that's only photos (or videos): returns them, else null
+    if(n.nodeType !== 1) return null;
+    if(/^(IMG|VIDEO)$/.test(n.tagName)) return [n];
+    if(n.tagName === "A" && n.children.length === 1 && n.firstElementChild.tagName === "IMG" && empty(n)) return [n];
+    if(!empty(n) || n.matches(OTHER) || n.querySelector(OTHER)) return null;
+    var media = n.querySelectorAll("img,video");
+    if(!media.length) return null;
+    return Array.prototype.map.call(media, function(m){  // keep a photo's link to its full-size copy
+      var a = m.parentNode; return a.tagName === "A" && a.children.length === 1 ? a : m;
+    });
+  }
+  function grids(box){
+    var kids = Array.prototype.slice.call(box.childNodes), i = 0;
+    while(i < kids.length){
+      var first = photoBlock(kids[i]);
+      if(!first){ if(kids[i].nodeType === 1 && !blank(kids[i]) && kids[i].querySelector("img,video")) grids(kids[i]); i++; continue; }
+      var run = [kids[i]], cells = first.slice(), j = i + 1, gap = [];
+      for(; j < kids.length; j++){
+        var more = photoBlock(kids[j]);
+        if(more){ run = run.concat(gap, [kids[j]]); gap = []; cells = cells.concat(more); }
+        else if(blank(kids[j])) gap.push(kids[j]);
+        else break;
+      }
+      if(cells.length > 1){
+        var grid = document.createElement("div");
+        grid.className = "pgrid" + (cells.length === 2 ? " two" : "");
+        box.insertBefore(grid, run[0]);
+        cells.forEach(function(c){ grid.appendChild(c); });
+        run.forEach(function(n){ if(n.parentNode === box) box.removeChild(n); });
+      }
+      i = j;
+    }
+  }
+  Array.prototype.forEach.call(document.querySelectorAll(".post-body"), function(body){
+    Array.prototype.forEach.call(body.querySelectorAll("img"), sharp);
+    grids(body);
   });
 
   /* Lightbox: tap a photo to see it whole. A photo Blogger's editor links to its full-size copy opens that copy; a photo
