@@ -72,6 +72,10 @@ To preview locally: `node build/build.js`, then `python3 -m http.server -d _site
 
 `logbook/` is a separate, private log for the phone, at `loganchungr.github.io/logbook/` and linked from nowhere. It saves entries to a private GitHub repository, not this one, and can publish an entry here when asked. See `logbook/README.md` for setup.
 
+## Dispatch
+
+`blogger/` is a small app for writing and posting to Blogger from the phone, at `loganchungr.github.io/blogger/` and linked from nowhere. It signs in with Google and posts straight to Blogger; nothing is saved to this repository. See `blogger/README.md` for setup.
+
 ## Lookout
 
 `lookout.html` lists every upcoming event from the two Google Calendars, in the site's style, with "music" and "not necessarily music" filters. The build reads the calendars' public feeds (`build/calendar.js`, using `build/ical.min.js`) and writes the list into the page, about 25 events at a time; the rest load as you scroll. Each event can be added to Google Calendar or downloaded as an `.ics` file. The list refreshes whenever the site publishes and around midnight, 6am, noon and 6pm New York time, so a new event shows up within about six hours without a post. GitHub can start a scheduled publish late (sometimes by an hour) or now and then skip one; the next one catches up. To refresh it right away, use "Run workflow" on the Actions tab. Repeating events with no end date are listed up to a year ahead.

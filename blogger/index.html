@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<title>Dispatch</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Dispatch">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#f2f2f7" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" type="image/png" href="icon-180.png">
+<link rel="stylesheet" href="../logbook/app.css">
+<link rel="stylesheet" href="app.css">
+<script>/* Logbook's theme, accent and text size, so the two apps match, before the page paints */
+try { var s = JSON.parse(localStorage.getItem("logbook.settings") || "{}"), r = document.documentElement;
+  if(s.theme === "light" || s.theme === "dark") r.dataset.theme = s.theme; if(s.accent) r.dataset.accent = s.accent; if(s.ui) r.dataset.ui = s.ui; } catch(e) {}</script>
+<script type="module" src="app.js"></script>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-back" viewBox="0 0 24 24"><path d="M15 4.5 7.5 12l7.5 7.5"/></symbol>
+  <symbol id="i-next" viewBox="0 0 24 24"><path d="M9 4.5 16.5 12 9 19.5"/></symbol>
+  <symbol id="i-drafts" viewBox="0 0 24 24"><path d="M14 3.5H7a2.5 2.5 0 0 0-2.5 2.5v12A2.5 2.5 0 0 0 7 20.5h10a2.5 2.5 0 0 0 2.5-2.5V9z"/><path d="M14 3.5V9h5.5M8.5 13h7M8.5 16.5h4.5"/></symbol>
+  <symbol id="i-new" viewBox="0 0 24 24"><path d="M11 4.5H7a3 3 0 0 0-3 3V17a3 3 0 0 0 3 3h9.5a3 3 0 0 0 3-3v-4"/><path d="m17.6 3.6 2.8 2.8-8.2 8.2-3.6.8.8-3.6z"/></symbol>
+  <symbol id="i-live" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.3 2.3 3.4 5.2 3.4 8.5s-1.1 6.2-3.4 8.5c-2.3-2.3-3.4-5.2-3.4-8.5S9.7 5.8 12 3.5z"/></symbol>
+  <symbol id="i-settings" viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 12h3M11 12h9M4 17h11M19 17h1"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="17" r="2"/></symbol>
+  <symbol id="i-more" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="8" cy="12" r=".5"/><circle cx="12" cy="12" r=".5"/><circle cx="16" cy="12" r=".5"/></symbol>
+  <symbol id="i-photo" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="3"/><circle cx="9" cy="10" r="1.6"/><path d="m3.5 17 5-4.5 3.5 3 3-2.5 5.5 4.5"/></symbol>
+  <symbol id="i-link" viewBox="0 0 24 24"><path d="M10 14a4 4 0 0 0 5.7 0l3.1-3.1a4 4 0 0 0-5.7-5.7l-1.3 1.3"/><path d="M14 10a4 4 0 0 0-5.7 0l-3.1 3.1a4 4 0 0 0 5.7 5.7l1.3-1.3"/></symbol>
+  <symbol id="i-code" viewBox="0 0 24 24"><path d="m8.5 7-5 5 5 5M15.5 7l5 5-5 5"/></symbol>
+  <symbol id="i-tag" viewBox="0 0 24 24"><path d="M3.5 12.2V4.5a1 1 0 0 1 1-1h7.7l8.3 8.3-8.7 8.7z"/><circle cx="8" cy="8" r="1.3"/></symbol>
+  <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M19.5 12a7.5 7.5 0 1 1-2.2-5.3M19.5 4v4.5H15"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6"/><path d="m15 15 5 5"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7"/></symbol>
+  <symbol id="i-al-left" viewBox="0 0 24 24"><path d="M4 6h16M4 10h10M4 14h16M4 18h10"/></symbol>
+  <symbol id="i-al-center" viewBox="0 0 24 24"><path d="M4 6h16M7 10h10M4 14h16M7 18h10"/></symbol>
+  <symbol id="i-al-right" viewBox="0 0 24 24"><path d="M4 6h16M10 10h10M4 14h16M10 18h10"/></symbol>
+</svg>
+
+<div id="tabs">
+  <section class="screen tab" id="drafts">
+    <header class="bar">
+      <div class="bar-left"><button class="icon-btn" data-refresh aria-label="Refresh"><svg><use href="#i-refresh"/></svg></button></div>
+      <div class="bar-title">Drafts</div>
+      <div class="bar-right"><button class="icon-btn" data-open="settings" aria-label="Settings"><svg><use href="#i-settings"/></svg></button></div>
+    </header>
+    <div class="scroll">
+      <h1 class="large-title">Drafts</h1>
+      <p class="blog-name" data-blog-name></p>
+      <div class="list-body" id="drafts-body"></div>
+    </div>
+  </section>
+
+  <section class="screen tab" id="live" hidden>
+    <header class="bar">
+      <div class="bar-left"><button class="icon-btn" data-refresh aria-label="Refresh"><svg><use href="#i-refresh"/></svg></button></div>
+      <div class="bar-title">Posted</div>
+      <div class="bar-right"><button class="icon-btn" data-open="settings" aria-label="Settings"><svg><use href="#i-settings"/></svg></button></div>
+    </header>
+    <div class="scroll">
+      <h1 class="large-title">Posted</h1>
+      <p class="blog-name" data-blog-name></p>
+      <label class="search"><svg><use href="#i-search"/></svg><input type="search" id="search" placeholder="Search posts" autocomplete="off" enterkeyhint="search"></label>
+      <div class="list-body" id="live-body"></div>
+    </div>
+  </section>
+
+  <nav class="tabbar">
+    <button data-tab="drafts" class="on"><svg><use href="#i-drafts"/></svg><span>Drafts</span></button>
+    <button id="tab-new"><svg><use href="#i-new"/></svg><span>New Post</span></button>
+    <button data-tab="live"><svg><use href="#i-live"/></svg><span>Posted</span></button>
+  </nav>
+</div>
+
+<section class="screen push" id="editor" hidden>
+  <header class="bar">
+    <div class="bar-left"><button class="back" id="ed-back"><svg><use href="#i-back"/></svg><span>Posts</span></button></div>
+    <div class="bar-title"></div>
+    <div class="bar-right">
+      <button class="icon-btn" id="ed-more" aria-label="More"><svg><use href="#i-more"/></svg></button>
+      <button class="bar-btn strong" id="ed-done" hidden>Done</button>
+      <button class="bar-btn strong" id="ed-go">Publish</button>
+    </div>
+  </header>
+  <div class="scroll" id="ed-scroll">
+    <div class="post-meta"><span id="ed-state"></span></div>
+    <textarea id="ed-title" class="post-title" rows="1" placeholder="Title" enterkeyhint="next" autocapitalize="sentences" spellcheck="true"></textarea>
+    <button class="labels-line" id="ed-labels"><svg><use href="#i-tag"/></svg><span id="ed-labels-text"></span></button>
+    <article id="doc" class="doc post" contenteditable="true" spellcheck="true" autocapitalize="sentences" aria-label="Post" data-placeholder="Write something…"></article>
+    <textarea id="html" class="html-src" hidden spellcheck="false" autocapitalize="off" autocorrect="off" aria-label="HTML"></textarea>
+  </div>
+  <div class="formats" id="formats" hidden>
+    <div class="fmt-row styles">
+      <button data-block="h2" class="f-h2">Heading</button>
+      <button data-block="h3" class="f-h3">Subheading</button>
+      <button data-block="p" class="f-p">Body</button>
+    </div>
+    <div class="fmt-row">
+      <div class="fmt-group">
+        <button data-cmd="bold" aria-label="Bold"><b>B</b></button>
+        <button data-cmd="italic" aria-label="Italic"><i>I</i></button>
+        <button data-cmd="underline" aria-label="Underline"><u>U</u></button>
+        <button data-cmd="strikeThrough" aria-label="Strikethrough"><s>S</s></button>
+      </div>
+      <div class="fmt-group">
+        <button data-cmd="insertUnorderedList" aria-label="Bulleted list">•≡</button>
+        <button data-cmd="insertOrderedList" aria-label="Numbered list">1≡</button>
+        <button data-block="blockquote" aria-label="Quote">❝</button>
+      </div>
+    </div>
+    <div class="fmt-row">
+      <div class="fmt-group">
+        <button data-cmd="justifyLeft" aria-label="Align left"><svg><use href="#i-al-left"/></svg></button>
+        <button data-cmd="justifyCenter" aria-label="Center"><svg><use href="#i-al-center"/></svg></button>
+        <button data-cmd="justifyRight" aria-label="Align right"><svg><use href="#i-al-right"/></svg></button>
+      </div>
+      <div class="fmt-group">
+        <button data-cmd="insertHorizontalRule" aria-label="Divider">—</button>
+        <button data-cmd="removeFormat" aria-label="Clear formatting"><s>Tx</s></button>
+      </div>
+    </div>
+  </div>
+  <footer class="toolbar" id="ed-tools">
+    <button class="tool" id="t-format" aria-label="Text style"><span class="aa">Aa</span></button>
+    <button class="tool" id="t-photo" aria-label="Add photos"><svg><use href="#i-photo"/></svg></button>
+    <button class="tool" id="t-link" aria-label="Add link"><svg><use href="#i-link"/></svg></button>
+    <button class="tool" id="t-html" aria-label="Edit HTML"><svg><use href="#i-code"/></svg></button>
+    <span class="tool-status" id="ed-status"></span>
+  </footer>
+  <input type="file" id="file" accept="image/*" multiple hidden>
+</section>
+
+<section class="screen push" id="settings" hidden>
+  <header class="bar">
+    <div class="bar-left"><button class="back" data-back><svg><use href="#i-back"/></svg><span>Back</span></button></div>
+    <div class="bar-title">Settings</div>
+    <div class="bar-right"></div>
+  </header>
+  <div class="scroll grouped">
+    <h2 class="group-head">Google Account</h2>
+    <div class="group">
+      <label class="cell field" id="client-cell"><span>Client ID</span><input data-set="clientId" placeholder="….apps.googleusercontent.com" autocapitalize="off" autocorrect="off" spellcheck="false"></label>
+      <button class="cell action" id="sign-in">Sign In With Google</button>
+      <button class="cell action destructive" id="sign-out" hidden>Sign Out</button>
+    </div>
+    <p class="group-foot" id="account-status"></p>
+    <details class="help" id="client-help">
+      <summary>How to get a client ID</summary>
+      <ol>
+        <li>Go to <a href="https://console.cloud.google.com/projectcreate" target="_blank" rel="noopener">console.cloud.google.com</a> and make a project (any name).</li>
+        <li>Under <b>APIs &amp; Services → Library</b>, turn on <b>Blogger API v3</b> and <b>Google Drive API</b>.</li>
+        <li>Under <b>Google Auth Platform</b> (or <b>OAuth consent screen</b>), choose <b>External</b>, fill in the app’s name and your email, and under <b>Audience → Test users</b> add your own Google account.</li>
+        <li>Under <b>Clients</b> (or <b>Credentials</b>), <b>Create client</b> → <b>Web application</b>. Add <code id="origin"></code> to <b>Authorized JavaScript origins</b> and <code id="redirect"></code> to <b>Authorized redirect URIs</b>.</li>
+        <li>Copy the <b>Client ID</b>, paste it above, and tap Sign In. Google will warn that the app isn’t verified; it’s yours, so tap Continue.</li>
+      </ol>
+    </details>
+
+    <h2 class="group-head">Blog</h2>
+    <div class="group" id="blog-list"></div>
+    <p class="group-foot" id="blog-foot">New posts go to the blog with the tick.</p>
+
+    <h2 class="group-head">Photos</h2>
+    <div class="group">
+      <div class="cell"><span>Photo Size</span><div class="seg" data-seg="photoSize"><button value="1600">Medium</button><button value="2400">Large</button><button value="0">Original</button></div></div>
+    </div>
+    <p class="group-foot">Photos are saved to a “Dispatch photos” folder in your Google Drive, shared with anyone who has the link, so the blog can show them. Medium and Large leave out location data.</p>
+  </div>
+</section>
+
+<div id="overlays"></div>
+<div id="toast" role="status" aria-live="polite"></div>
+</body>
+</html>

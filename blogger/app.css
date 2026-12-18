@@ -1,0 +1,51 @@
+/* Dispatch. Built on Logbook's styles (../logbook/app.css); this adds only what's its own. */
+.blog-name{margin:-6px 20px 12px;font-size:0.8824rem;color:var(--label2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.blog-name:empty{display:none}
+.list-body{padding-top:4px}
+.row-sub .when{color:var(--label);opacity:.85;margin-right:6px}
+.row .chev{width:16px;height:16px;color:var(--label3);stroke-width:2.6}
+.list-more{display:block;margin:14px auto 0;color:var(--accent);font-size:0.8824rem;padding:8px 14px}
+.spinner{display:block;width:22px;height:22px;margin:28px auto;border-radius:50%;border:2px solid var(--label3);border-top-color:transparent;animation:spin .8s linear infinite}
+
+/* ---- The post ---- */
+.post-meta{margin:4px 20px 2px;font-size:0.7647rem;color:var(--label2);min-height:1.2em}
+.post-meta .live{color:var(--accent);font-weight:600}
+.post-title{display:block;width:100%;border:0;outline:none;resize:none;overflow:hidden;background:none;color:var(--label);caret-color:var(--accent);
+  padding:0 20px;margin:0;font-family:var(--doc-font);font-size:calc(var(--doc-size) * 1.8);line-height:1.18;font-weight:700;letter-spacing:-.005em}
+.post-title::placeholder{color:var(--label3)}
+.labels-line{display:flex;align-items:center;gap:6px;margin:8px 14px 10px;padding:4px 6px;border-radius:8px;font-size:0.8235rem;color:var(--label2);text-align:left;max-width:calc(100% - 28px)}
+.labels-line svg{width:16px;height:16px;stroke-width:1.8}
+.labels-line span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.labels-line.empty span{color:var(--label3)}
+.labels-line:active{background:var(--fill)}
+.doc.post{position:relative;min-height:50vh}
+.doc.post:empty::before{content:attr(data-placeholder);color:var(--label3);pointer-events:none}
+.doc.post img{max-width:100%;height:auto;border-radius:6px}
+.doc.post img.uploading{opacity:.45;animation:pulse 1.2s ease-in-out infinite alternate}
+@keyframes pulse{to{opacity:.8}}
+.doc.post img.failed{outline:2px solid var(--danger)}
+.doc.post .separator{margin:.6em 0}
+.doc.post .separator a{background:none!important;margin:0!important}
+.doc.post iframe{max-width:100%}
+.doc.post table{border-collapse:collapse;max-width:100%}
+.doc.post [data-x-raw]{display:block;font:12px/1.4 ui-monospace,"SF Mono",Menlo,monospace;color:var(--label2);background:var(--fill);border-radius:8px;padding:8px 10px;margin:0 0 .7em;-webkit-user-select:none;user-select:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.html-src{display:block;width:calc(100% - 24px);min-height:60vh;margin:0 12px 35vh;padding:10px;border:0;border-radius:10px;outline:none;resize:none;
+  background:var(--fill);color:var(--label);font:12.5px/1.5 ui-monospace,"SF Mono",Menlo,monospace;-webkit-user-select:text;user-select:text}
+.tool.on{background:var(--fill)}
+
+/* ---- Dialogs with a field: labels, links, dates ---- */
+.ask{padding:16px}
+.ask h3{margin:0 0 4px;font-size:1rem;font-weight:600;text-align:center}
+.ask p{margin:0 0 12px;font-size:0.7647rem;color:var(--label2);text-align:center;line-height:1.35}
+.ask input{display:block;width:100%;height:40px;padding:0 12px;border:0;border-radius:10px;background:var(--fill);font-size:1rem;outline:none;-webkit-appearance:none;appearance:none}
+.ask input + input{margin-top:8px}
+.ask .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;max-height:120px;overflow-y:auto}
+.ask .chips button{padding:5px 10px;border-radius:14px;background:var(--fill);font-size:0.8235rem}
+.ask .chips button.on{background:var(--accent);color:#fff}
+.ask-btns{display:flex;gap:10px;margin-top:14px}
+.ask-btns button{flex:1;height:44px;border-radius:12px;background:var(--fill);font-weight:500}
+.ask-btns button.ok{background:var(--accent);color:#fff;font-weight:600}
+.cell.action.blog-row{color:var(--label)}
+.blog-row .tick{margin-left:auto;color:var(--accent);width:20px;height:20px;stroke-width:2.4;visibility:hidden}
+.blog-row.on .tick{visibility:visible}
+.blog-row small{display:block;color:var(--label2);font-size:0.7647rem}
