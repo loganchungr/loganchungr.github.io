@@ -19,11 +19,12 @@
 #plb::backdrop{background:rgb(0 0 0/.88)}
 #plb .pic{position:fixed;inset:3rem 4rem;display:flex;align-items:center;justify-content:center}
 #plb .pic img{max-width:100%;max-height:100%;object-fit:contain;cursor:default}
-#plb button{position:fixed;background:none;border:1px dotted #888;border-radius:50%;color:#fff;font:inherit;font-size:1.2rem;width:2.6rem;height:2.6rem;cursor:pointer}
-#plb button:hover:not(:disabled){border-color:#ff948f;color:#ff948f}
+#plb button{position:fixed;display:flex!important;align-items:center;justify-content:center;box-sizing:border-box!important;width:2.6rem!important;height:2.6rem!important;min-width:0!important;margin:0!important;padding:0!important;background:none!important;border:1px dotted #888!important;border-radius:50%!important;box-shadow:none!important;color:#fff!important;line-height:1!important;cursor:pointer}
+#plb button svg{display:block;width:1.25rem;height:1.25rem;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
+#plb button:hover:not(:disabled){border-color:#ff948f!important;color:#ff948f!important}
 #plb button:disabled{opacity:.25;cursor:default}
 #plb button:focus:not(:focus-visible){outline:none}
-#plb .x{top:.75rem;right:1rem;border:0;font-size:1.6rem}
+#plb .x{top:.75rem;right:1rem;border-color:transparent!important}
 #plb .prev{left:.75rem;top:50%;transform:translateY(-50%)}
 #plb .next{right:.75rem;top:50%;transform:translateY(-50%)}
 @media (max-width:40rem){#plb .pic{inset:3rem .5rem 4.5rem}#plb .prev,#plb .next{top:auto;bottom:1rem;transform:none}}
@@ -131,17 +132,21 @@ document.addEventListener("DOMContentLoaded", function(){
   
   var IMAGE = /\.(jpe?g|png|gif|webp|heic|avif)(\?|$)|googleusercontent\.com|bp\.blogspot\.com/i;
   var lb = document.createElement("dialog"); lb.id = "plb"; lb.setAttribute("aria-label", "Photo");
-  function part(tag, cls, label, text){
+  function part(tag, cls, label, path){
     var n = document.createElement(tag); n.className = cls;
-    if(label) n.setAttribute("aria-label", label);
-    if(text) n.textContent = text;
+    if(label){ n.setAttribute("aria-label", label); n.title = label; }
+    if(path){
+      var NS = "http://www.w3.org/2000/svg", svg = document.createElementNS(NS, "svg"), line = document.createElementNS(NS, "path");
+      svg.setAttribute("viewBox", "0 0 24 24"); svg.setAttribute("aria-hidden", "true");
+      line.setAttribute("d", path); svg.appendChild(line); n.appendChild(svg);
+    }
     return n;
   }
   var pic = part("div", "pic"); pic.appendChild(document.createElement("img"));
   lb.appendChild(pic);
-  lb.appendChild(part("button", "x", "Close", "✕"));
-  lb.appendChild(part("button", "prev", "Previous photo", "←"));
-  lb.appendChild(part("button", "next", "Next photo", "→"));
+  lb.appendChild(part("button", "x", "Close", "M6 6L18 18M18 6L6 18"));
+  lb.appendChild(part("button", "prev", "Previous photo", "M19 12H5M11 6L5 12L11 18"));
+  lb.appendChild(part("button", "next", "Next photo", "M5 12H19M13 6L19 12L13 18"));
   document.body.appendChild(lb);
   var big = lb.querySelector(".pic img"), list = [], cur = 0;
   function full(img){
