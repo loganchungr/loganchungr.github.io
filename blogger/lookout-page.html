@@ -1,0 +1,245 @@
+<!-- Blogger page: "calendar" (the old lookout page). Pages → open the calendar page → switch to HTML view (the <> button),
+     replace everything with this, then paste your Google Calendar API key into KEY near the top of the script (see the
+     README for how to make one). Stay in HTML view when editing this page; switching to Compose view can mangle the script.
+
+     It lists every upcoming event from the two Google Calendars, loaded fresh from Google each time someone opens the
+     page, so a new event shows up right away. Start an event's title with * on Google Calendar to mark one you're hosting
+     or part of: it shows bold in coral brackets, and "ft. me!" shows just those. -->
+<style>
+#lookout{--music:#7aa6f2;--other:#f08a84;--accent:#ff948f;--muted:#8b95a7;--line:#303949;--panel:#1b212c}
+#lookout .key{position:relative;display:flex;flex-wrap:wrap;align-items:center;gap:.25rem 1.25rem;margin:0 0 1.75rem}
+#lookout .key button{font:inherit;font-size:.85em;line-height:1.5;color:var(--muted);background:none;border:0;padding:0 .15rem;cursor:pointer}
+#lookout .key [data-only]:hover,#lookout .key [data-only].on{background:var(--accent);color:#000}
+#lookout .key [data-only]::before,#lookout .event summary::before{content:"";flex:none;display:inline-block;width:.55rem;height:.55rem;border-radius:50%;margin-right:.45rem;background:var(--other)}
+#lookout .key .music::before,#lookout .event.music summary::before{background:var(--music)}
+#lookout .key .mine::before{content:"[";width:auto;height:auto;border-radius:0;background:none;margin:0;color:var(--accent)}
+#lookout .key .mine::after{content:"]";color:var(--accent)}
+#lookout .key .mine:hover::before,#lookout .key .mine:hover::after,#lookout .key .mine.on::before,#lookout .key .mine.on::after{color:inherit}
+#lookout .key .i{width:1.5rem;height:1.5rem;padding:0;border:1px dotted var(--line);border-radius:50%;font-style:italic}
+#lookout .key .i:hover,#lookout .key .i[aria-expanded="true"]{border-color:var(--accent);color:var(--accent)}
+#lookout .blurb{position:absolute;top:calc(100% + .6rem);left:0;right:0;z-index:5;margin:0;padding:1rem 1.25rem;background:var(--panel);border:1px dotted var(--accent);box-shadow:0 .5rem 1.5rem rgb(0 0 0/.35);line-height:1.5}
+#lookout .day{margin:0 0 1.5rem;border-bottom:1px dotted var(--line)}
+#lookout .day h3{margin:0 0 .3rem}
+#lookout .event{border-top:1px dotted var(--line)}
+#lookout .event summary{display:grid;grid-template-columns:.55rem 7.5rem minmax(0,1fr);column-gap:.65rem;align-items:baseline;padding:.5rem 0;cursor:pointer;list-style:none}
+#lookout .event summary::-webkit-details-marker{display:none}
+#lookout .event summary::before{align-self:start;margin:.45em 0 0}
+#lookout .event .time{color:var(--muted);font-size:.85em}
+#lookout .event summary:hover .what,#lookout .event[open] .what{text-decoration:underline dotted var(--accent) 2px;text-underline-offset:.25em}
+#lookout .event[open] .what{font-weight:700}
+#lookout .event.mine .what{font-weight:700}
+#lookout .event.mine .what::before{content:"[";color:var(--accent)}
+#lookout .event.mine .what::after{content:"]";color:var(--accent)}
+#lookout .event>p,#lookout .event>div{margin:0 0 .5rem 9.35rem}
+#lookout .about p{margin:0 0 .5rem}
+#lookout .where,#lookout .about{overflow-wrap:anywhere}
+#lookout .add{display:flex;flex-wrap:wrap;gap:.25rem 1.25rem;font-size:.85em;padding-bottom:.4rem}
+#lookout .add button{font:inherit;color:var(--accent);text-decoration:underline;background:none;border:0;padding:0;cursor:pointer}
+#lookout .none,#lookout .more{color:var(--muted)}
+#lookout .more button{font:inherit;font-size:.85em;color:var(--accent);background:none;border:1px dotted var(--line);padding:.35rem .9rem;cursor:pointer}
+#lookout .more button:hover{border-color:var(--accent)}
+@media (max-width:40rem){
+  #lookout .event summary{grid-template-columns:.55rem minmax(0,1fr)}
+  #lookout .event .what{grid-column:2}
+  #lookout .event>p,#lookout .event>div{margin-left:1.2rem}
+}
+</style>
+
+<div id="lookout">
+  <div class="key">
+    <button class="music" data-only="music" aria-pressed="false">music</button><button class="other" data-only="other" aria-pressed="false">not necessarily music</button><button class="mine" data-only="mine" aria-pressed="false">ft. me!</button>
+    <button class="i" aria-label="About this calendar" aria-expanded="false" title="About this calendar">i</button>
+    <p class="blurb" hidden>This is a calendar of upcoming events I find during my scrolls or strolls. It is maintained with some help from <a href="https://gunkyard.substack.com/" target="_blank" rel="noopener">GUNK</a> and <a href="https://emdashnyc.substack.com/" target="_blank" rel="noopener">—EMDASH</a>. You can click the labels to filter the events a bit. Sometimes a personal event will find its way onto this. Oops!</p>
+  </div>
+  <div class="events"><p class="none">Loading the calendar…</p></div>
+  <p class="none nomatch" hidden>Nothing like that coming up.</p>
+  <p class="more" hidden><button>more events</button></p>
+</div>
+
+<script>//<![CDATA[
+(function(){
+  /* Your Google Calendar API key (see the README). It's safe on the page once it's limited to your blog's address. */
+  var KEY = "PASTE-YOUR-KEY-HERE";
+  var CALENDARS = [
+    {id: "ddd7087ca46c0ed6a1093e107a0533299cabb504c3723cdc64848ac2f0db43fa@group.calendar.google.com", kind: "music"},  // Show Cal: Music
+    {id: "775c94df85e59d08e12d84b6bf7a3a9da8e3848e132e991e08d9a21f3d7b2571@group.calendar.google.com", kind: "other"}   // Show Cal: Screenings, Readings, Art, and Other
+  ];
+  var ZONE = "America/New_York", STEP = 25, DAYS_AHEAD = 366;  // times in New York time; 25 events at a time; a year ahead
+
+  var root = document.getElementById("lookout"), list = root.querySelector(".events");
+  var $$ = function(sel){ return Array.prototype.slice.call(root.querySelectorAll(sel)); };
+  function el(tag, cls, text){ var n = document.createElement(tag); if(cls) n.className = cls; if(text) n.textContent = text; return n; }
+  function link(href, text){ var a = el("a", "", text || href); a.href = href; a.target = "_blank"; a.rel = "noopener"; return a; }
+  function q(params){ return new URLSearchParams(params).toString(); }
+
+  /* ---- Dates ---- */
+  function fmt(o){ o.timeZone = ZONE; return new Intl.DateTimeFormat("en-US", o); }
+  var keyFmt = new Intl.DateTimeFormat("en-CA", {timeZone: ZONE, year: "numeric", month: "2-digit", day: "2-digit"});
+  function dayKey(d){ return keyFmt.format(d); }  // "2026-12-19" in New York
+  function local(key){ var p = key.split("-"); return new Date(+p[0], p[1] - 1, +p[2]); }
+  function dayName(key){ return local(key).toLocaleDateString("en-US", {weekday: "long", month: "long", day: "numeric"}); }
+  function shortDay(d){ return d.toLocaleDateString("en-US", {weekday: "short", month: "short", day: "numeric"}); }
+  function clock(d){ return fmt({hour: "numeric", minute: "2-digit"}).format(d).replace(":00", "").replace(/ ([AP])M/, function(m, x){ return " " + x.toLowerCase() + "m"; }); }
+  function when(e){
+    if(e.allDay){
+      var last = local(e.endKey); last.setDate(last.getDate() - 1);  // an all-day event's end date is the day after it
+      return last.getTime() > local(e.startKey).getTime() ? "all day, through " + shortDay(last) : "all day";
+    }
+    var a = clock(e.s), b = clock(e.e);
+    if(e.s.getTime() === e.e.getTime()) return a;
+    if(dayKey(e.s) === dayKey(e.e)) return (a + "–" + b).replace(/ (am|pm)–(.*) \1$/, "–$2 $1");
+    return a + " to " + fmt({weekday: "short", month: "short", day: "numeric"}).format(e.e) + ", " + b;
+  }
+  function stamp(d){ return d.toISOString().replace(/[-:]/g, "").replace(/\.\d+/, ""); }  // 20261219T230000Z
+
+  /* ---- Descriptions: Google keeps some as HTML. Keep their paragraphs, line breaks and links, and drop the rest. ---- */
+  function about(raw){
+    var box = el("div", "about"), doc = new DOMParser().parseFromString(raw.replace(/\n/g, "\u003cbr\u003e"), "text/html");
+    var p = el("p"), text = [];
+    function brk(){ if(p.childNodes.length) box.appendChild(p); p = el("p"); }
+    function walk(n){
+      Array.prototype.forEach.call(n.childNodes, function(c){
+        if(c.nodeType === 3){
+          // bare web addresses become links
+          c.textContent.split(/(https?:\/\/[^\s]+[^\s.,;:!?)\]'"])/).forEach(function(part, i){
+            if(i % 2) p.appendChild(link(part)); else if(part) p.appendChild(document.createTextNode(part));
+          });
+          text.push(c.textContent);
+        } else if(c.nodeType === 1){
+          var t = c.tagName;
+          if(t === "BR"){ if(p.lastChild) if(p.lastChild.tagName === "BR"){ p.removeChild(p.lastChild); brk(); return; } p.appendChild(el("br")); text.push("\n"); }
+          else if(t === "A"){
+            var href = c.getAttribute("href") || "";
+            if(/^(https?:|mailto:)/i.test(href)){ p.appendChild(link(href, c.textContent.trim() || href)); text.push(c.textContent.trim() + " (" + href + ")"); }
+            else walk(c);
+          }
+          else if(/^(P|DIV|LI|H\d)$/.test(t)){ walk(c); brk(); text.push("\n"); }
+          else walk(c);
+        }
+      });
+    }
+    walk(doc.body); brk();
+    while(box.lastChild) if(box.lastChild.lastChild) if(box.lastChild.lastChild.tagName === "BR") box.lastChild.removeChild(box.lastChild.lastChild); else break; else break;
+    return {node: box, plain: text.join("").replace(/\n{3,}/g, "\n\n").trim()};
+  }
+
+  /* ---- Adding an event to your own calendar ---- */
+  function google(e, plain){
+    var dates = e.allDay ? e.startKey.replace(/-/g, "") + "/" + e.endKey.replace(/-/g, "") : stamp(e.s) + "/" + stamp(e.e);
+    var p = {action: "TEMPLATE", text: e.title, dates: dates, ctz: ZONE};
+    if(e.where) p.location = e.where;
+    if(plain) p.details = plain.length > 1500 ? plain.slice(0, 1500) + "…" : plain;
+    return "https://calendar.google.com/calendar/render?" + q(p);
+  }
+  function ics(e, plain){
+    function x(s){ return String(s).replace(/\\/g, "\\\\").replace(/;/g, "\\;").replace(/,/g, "\\,").replace(/\r?\n/g, "\\n"); }
+    var lines = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Logan Chung//lookout//EN", "BEGIN:VEVENT",
+      "UID:" + e.id + "@lookout", "DTSTAMP:" + stamp(new Date())];
+    if(e.allDay) lines.push("DTSTART;VALUE=DATE:" + e.startKey.replace(/-/g, ""), "DTEND;VALUE=DATE:" + e.endKey.replace(/-/g, ""));
+    else lines.push("DTSTART:" + stamp(e.s), "DTEND:" + stamp(e.e));
+    lines.push("SUMMARY:" + x(e.title));
+    if(e.where) lines.push("LOCATION:" + x(e.where));
+    if(plain) lines.push("DESCRIPTION:" + x(plain));
+    lines.push("END:VEVENT", "END:VCALENDAR");
+    var a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([lines.join("\r\n") + "\r\n"], {type: "text/calendar"}));
+    a.download = (e.startKey + " " + e.title).replace(/[^\w]+/g, "-").replace(/^-|-$/g, "").toLowerCase().slice(0, 60) + ".ics";
+    document.body.appendChild(a); a.click(); a.remove();
+  }
+
+  /* ---- One event ---- */
+  function eventNode(e){
+    var d = el("details", "event " + e.kind + (e.mine ? " mine" : "")), s = el("summary");
+    s.appendChild(el("span", "time", when(e))); s.appendChild(el("span", "what", e.title)); d.appendChild(s);
+    var desc = e.raw ? about(e.raw) : null, plain = desc ? desc.plain : "";
+    if(e.where){ var w = el("p", "where"); w.appendChild(link("https://www.google.com/maps/search/?" + q({api: "1", query: e.where}), e.where)); d.appendChild(w); }
+    if(desc) if(desc.node.childNodes.length) d.appendChild(desc.node);
+    var add = el("p", "add"), dl = el("button", "", "download .ics");
+    add.appendChild(link(google(e, plain), "add to Google Calendar"));
+    dl.onclick = function(){ ics(e, plain); };
+    add.appendChild(dl); d.appendChild(add);
+    return d;
+  }
+
+  /* ---- Filters and "more": show the first STEP matching events, by whole days ---- */
+  var only = "", limit = STEP;
+  function update(){
+    var count = 0, more = false;
+    $$(".day").forEach(function(day){
+      var n = 0;
+      Array.prototype.forEach.call(day.querySelectorAll(".event"), function(ev){
+        var ok = only ? ev.classList.contains(only) : true;
+        ev.hidden = !ok; if(ok) n++;
+      });
+      var show = n ? limit > count : false;
+      if(n) if(!show) more = true;
+      day.hidden = !show; if(show) count += n;
+    });
+    root.querySelector(".more").hidden = !more;
+    root.querySelector(".nomatch").hidden = count ? true : !list.querySelector(".day");
+    $$(".key [data-only]").forEach(function(b){ var on = b.dataset.only === only; b.classList.toggle("on", on); b.setAttribute("aria-pressed", on); });
+  }
+  root.querySelector(".key").addEventListener("click", function(ev){
+    var b = ev.target.closest("[data-only]"); if(!b) return;
+    only = only === b.dataset.only ? "" : b.dataset.only; limit = STEP; update();
+  });
+  root.querySelector(".more button").onclick = function(){ limit += STEP; update(); };
+
+  /* The "i" opens and closes the note; clicking anywhere else or Escape closes it too */
+  var info = root.querySelector(".i"), blurb = root.querySelector(".blurb");
+  function note(open){ blurb.hidden = !open; info.setAttribute("aria-expanded", open); }
+  info.onclick = function(){ note(blurb.hidden); };
+  document.addEventListener("click", function(ev){ if(!blurb.hidden) if(!ev.target.closest(".i, .blurb")) note(false); });
+  document.addEventListener("keydown", function(ev){ if(ev.key === "Escape") if(!blurb.hidden){ note(false); info.focus(); } });
+
+  /* ---- Loading ---- */
+  var GOOGLE_PAGE = "https://calendar.google.com/calendar/embed?" + q([["ctz", ZONE], ["mode", "AGENDA"]].concat(CALENDARS.map(function(c){ return ["src", c.id]; })));
+  function trouble(msg){
+    var p = el("p", "none", msg + " Meanwhile, ");
+    p.appendChild(link(GOOGLE_PAGE, "see it on Google Calendar")); p.appendChild(document.createTextNode("."));
+    return p;
+  }
+  function load(c){
+    var now = new Date(), until = new Date(now.getTime() + DAYS_AHEAD * 864e5), items = [];
+    function page(token){
+      var p = {key: KEY, singleEvents: "true", orderBy: "startTime", timeMin: now.toISOString(), timeMax: until.toISOString(), maxResults: "2500",
+        fields: "nextPageToken,items(id,status,summary,description,location,start,end)"};
+      if(token) p.pageToken = token;
+      return fetch("https://www.googleapis.com/calendar/v3/calendars/" + encodeURIComponent(c.id) + "/events?" + q(p))
+        .then(function(r){ if(!r.ok) throw new Error("Google answered " + r.status); return r.json(); })
+        .then(function(j){ items = items.concat(j.items || []); return j.nextPageToken ? page(j.nextPageToken) : items; });
+    }
+    return page().then(function(items){
+      return items.filter(function(i){ return i.status !== "cancelled"; }).map(function(i){
+        var summary = String(i.summary || ""), allDay = !i.start.dateTime;
+        return {id: i.id, kind: c.kind, mine: /^\s*\*/.test(summary), title: summary.replace(/^\s*\*+\s*/, "") || "(untitled)",
+          where: (i.location || "").trim(), raw: i.description || "", allDay: allDay,
+          startKey: allDay ? i.start.date : dayKey(new Date(i.start.dateTime)), endKey: allDay ? i.end.date : "",
+          s: new Date(allDay ? i.start.date + "T00:00:00" : i.start.dateTime), e: new Date(allDay ? i.end.date + "T00:00:00" : i.end.dateTime)};
+      });
+    }, function(err){ console.warn("Couldn't read the " + c.kind + " calendar:", err); return null; });
+  }
+
+  if(!/^AIza/.test(KEY)){ list.textContent = ""; list.appendChild(trouble("This calendar needs its API key filled in.")); return; }
+  Promise.all(CALENDARS.map(load)).then(function(results){
+    var failed = results.some(function(r){ return !r; }), all = [].concat.apply([], results.map(function(r){ return r || []; }));
+    all.sort(function(a, b){ return (a.s - b.s) || a.title.localeCompare(b.title); });
+    var today = dayKey(new Date()), days = {}, order = [];
+    all.forEach(function(e){
+      var key = today > e.startKey ? today : e.startKey;  // something already under way is listed under today
+      if(!days[key]){ days[key] = []; order.push(key); }
+      days[key].push(e);
+    });
+    order.sort();
+    list.textContent = "";
+    if(failed) list.appendChild(trouble("Part of the calendar couldn’t be read just now."));
+    if(!order.length){ if(!failed) list.appendChild(el("p", "none", "Nothing on the calendar right now.")); return; }
+    order.forEach(function(key){
+      var section = el("section", "day"); section.appendChild(el("h3", "", dayName(key)));
+      days[key].forEach(function(e){ section.appendChild(eventNode(e)); });
+      list.appendChild(section);
+    });
+    update();
+  });
+})();
+//]]></script>

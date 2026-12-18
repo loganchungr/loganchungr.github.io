@@ -28,5 +28,24 @@ Imported posts are written the same way, and the gadget rebuilds their photo gri
 
 ## Pages
 Pages → New page → switch to HTML view (the `<>` button) and paste in:
-- `calendar-page.html`: the two Google Calendars, embedded (title it "lookout")
+- `lookout-page.html`: the calendar (title it "calendar"). It needs a Google Calendar API key; see below.
 - `context-page.html`: the about page (title it "context")
+
+Stay in HTML view when editing these pages; switching to Compose view can mangle their scripts.
+
+### The calendar's API key (one time, free)
+The calendar page loads the events from Google each time it's opened, so new events show up right away. Google asks for
+a key for that:
+
+1. Go to https://console.cloud.google.com and create a project (any name; no billing needed).
+2. **APIs & Services → Library**, search for **Google Calendar API**, and click **Enable**.
+3. **APIs & Services → Credentials → Create credentials → API key**. Copy the key (it starts with `AIza`).
+4. Click the key to edit it:
+   - **Application restrictions:** Websites, then add `https://loganchung-online.blogspot.com/*`.
+   - **API restrictions:** Restrict key, then tick Google Calendar API.
+   - Save.
+5. In the calendar page's HTML, paste the key in place of `PASTE-YOUR-KEY-HERE` and update the page.
+
+Because of those restrictions the key only works on your blog, for reading calendars, so it's fine for it to be in the
+page. The two calendars have to stay public, as they are now. To mark an event you're hosting or part of, start its
+title with `*` on Google Calendar, as before.
