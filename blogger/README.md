@@ -29,6 +29,15 @@ but they're what lets the code go into Theme → Edit HTML if it ever moves ther
 
 Imported posts are written the same way, and the gadget rebuilds their photo grids just as the old site had them.
 
+## Phones
+The theme (Simple) is a fixed 1080px-wide page; `phones.css` lets it fit a phone's width instead. One time:
+
+1. **Theme → Customize → Advanced → Add CSS:** paste all of `phones.css` below what's already there, and save.
+2. **Theme → ⋮ → Edit HTML:** find `name='viewport'` and replace that whole `<meta …/>` tag with
+   `<meta content='width=device-width, initial-scale=1' name='viewport'/>`, and save.
+3. **Theme → the arrow next to Customize → Mobile settings:** choose **Desktop**, so phones get this same theme (with the
+   footer gadget's photo grids, players and lightbox) instead of Blogger's separate mobile version.
+
 ## Pages
 Pages → New page → switch to HTML view (the `<>` button) and paste in:
 - `lookout-page.html`: the calendar (title it "calendar"). It needs a Google Calendar API key; see below.
