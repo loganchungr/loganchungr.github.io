@@ -32,12 +32,12 @@ function updateCalendarPage() {
   var body = buildPage(new Date());
   var props = PropertiesService.getScriptProperties();
   var digest = Utilities.base64Encode(Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, body));
-  if (props.getProperty("lastDigest") === digest) return;   // nothing changed since the last run
+  if (props.getProperty("lastDigest " + PAGE_PATH) === digest) return;   // nothing changed since the last run
 
   var stamp = Utilities.formatDate(new Date(), ZONE, "MMM d, h:mm a").replace("AM", "am").replace("PM", "pm");
   var html = body + '\n<p style="color:' + MUTED + '"><i>Updated ' + stamp + '.</i></p>\n';
   blogger("PATCH", "/blogs/" + BLOG_ID + "/pages/" + pageId() + "?publish=true", {content: html});
-  props.setProperty("lastDigest", digest);
+  props.setProperty("lastDigest " + PAGE_PATH, digest);
 }
 
 
@@ -139,12 +139,12 @@ function addLink(e) {
 
 function pageId() {
   var props = PropertiesService.getScriptProperties();
-  var id = props.getProperty("pageId");
+  var id = props.getProperty("pageId " + PAGE_PATH);
   if (id) return id;
   var pages = blogger("GET", "/blogs/" + BLOG_ID + "/pages?fetchBodies=false&status=live&status=draft").items || [];
   var found = pages.filter(function (p) { return p.url && p.url.split("?")[0].slice(-PAGE_PATH.length) === PAGE_PATH; })[0];
   if (!found) throw new Error("No page at " + PAGE_PATH + ". Pages found: " + pages.map(function (p) { return p.url; }).join(", "));
-  props.setProperty("pageId", found.id);
+  props.setProperty("pageId " + PAGE_PATH, found.id);
   return found.id;
 }
 
