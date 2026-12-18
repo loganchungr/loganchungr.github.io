@@ -6,7 +6,11 @@
      page, so a new event shows up right away. Start an event's title with * on Google Calendar to mark one you're hosting
      or part of: it shows bold in coral brackets, and "ft. me!" shows just those. -->
 <style>
-#lookout{--music:#7aa6f2;--other:#f08a84;--accent:#ff948f;--muted:#8b95a7;--line:#303949;--panel:#1b212c}
+/* No sidebar on this page: hide it and let the page use the full width. Only this page is affected. */
+.main-inner .column-left-outer,.main-inner .column-right-outer,.sidebar-container{display:none!important}
+.main-inner .columns{padding-left:0!important;padding-right:0!important}
+.main-inner .fauxcolumn-left-outer,.main-inner .fauxcolumn-right-outer{display:none!important}
+#lookout{max-width:48rem;--music:#7aa6f2;--other:#f08a84;--accent:#ff948f;--muted:#8b95a7;--line:#303949;--panel:#1b212c}
 #lookout .key{position:relative;display:flex;flex-wrap:wrap;align-items:center;gap:.25rem 1.25rem;margin:0 0 1.75rem}
 #lookout .key button{font:inherit;font-size:.85em;line-height:1.5;color:var(--muted);background:none;border:0;padding:0 .15rem;cursor:pointer}
 #lookout .key [data-only]:hover,#lookout .key [data-only].on{background:var(--accent);color:#000}
