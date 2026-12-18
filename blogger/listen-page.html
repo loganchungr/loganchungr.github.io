@@ -94,7 +94,7 @@
     // A file named like 26.11-14-EMMA-OGIER-LAND.mp3 was recorded on 2026-11-14
     var m = name.match(/^(\d{2})\.(\d{2})-(\d{2})(?:[-_ .]+|$)(.*)$/), rec = "";
     if(m){ var d = new Date(Date.UTC(2000 + +m[1], m[2] - 1, +m[3])); if(d.getUTCMonth() === m[2] - 1) if(d.getUTCDate() === +m[3]) rec = "20" + m[1] + "-" + m[2] + "-" + m[3]; }
-    var rest = (rec ? m[4] : name).replace(/-/g, " ").replace(/\s+/g, " ").trim();
+    var rest = (rec ? m[4] : name).replace(/\s+/g, " ").trim();
     return {title: caption || rest || name, src: u.href, rec: rec};
   }
 

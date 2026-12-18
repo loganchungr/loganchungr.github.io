@@ -46,7 +46,7 @@
 /*]]>*/</style>
 <script>//<![CDATA[
 document.addEventListener("DOMContentLoaded", function(){
-  if(location.pathname.indexOf("/p/") !== 0){ var cm = document.getElementById("comments"); if(cm) cm.style.display = "none"; }
+  if(location.pathname !== "/p/talk.html"){ var cm = document.getElementById("comments"); if(cm) cm.style.display = "none"; }
   var SOUND = /\.(mp3|m4a|aac|wav|ogg|oga|opus|flac)$/i, BLOCKS = "p,div,li,ul,ol,blockquote,h1,h2,h3,h4,h5,h6,table,img,iframe,video,audio,figure";
   function youtube(u){
     var id = /(^|\.)youtu\.be$/.test(u.hostname) ? u.pathname.slice(1)
