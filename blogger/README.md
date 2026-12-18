@@ -1,0 +1,19 @@
+# Moving to Blogger
+
+## Posts
+`blogger-import.xml` holds all 93 posts in Blogger's import format, with titles, dates and hashtags as labels.
+To rebuild it after new posts: `node build/build.js`, then `node build/blogger-export.js`.
+
+1. Make the blog on blogger.com. To be safe, try the import on a throwaway test blog first.
+2. Settings → Manage blog → Import content → choose `blogger-import.xml`. Turn off "Automatically publish all imported posts" if you want to check them first.
+3. Imported posts can come in as drafts. If they do, select them all under Posts and click Publish.
+
+Photos, videos and audio aren't uploaded to Blogger. Posts link to them in this repo
+(`raw.githubusercontent.com/loganchungr/loganchungr.github.io/update-2/...`), so **keep this repo public and don't delete the
+`entries/` photos or the `update-2` branch**, or the pictures in old posts will break. To use another host, run the export
+with `PHOTO_BASE=https://your-host/ node build/blogger-export.js`.
+
+## Pages
+Pages → New page → switch to HTML view (the `<>` button) and paste in:
+- `calendar-page.html`: the two Google Calendars, embedded (title it "lookout")
+- `context-page.html`: the about page (title it "context")

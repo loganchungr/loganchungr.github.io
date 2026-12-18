@@ -170,7 +170,7 @@ const page = (e, html) => `<!DOCTYPE html>
 fs.rmSync(OUT, {recursive:true, force:true});
 // The site is the pages, styles, scripts and photos. The posts' Markdown (built into posts/ below), the notes table and
 // other working files, and hidden files like .gitignore, stay in the repo only.
-const skip = new Set(["build","_site","node_modules","missives","mailing-list.gs","watch-notes.csv"]);
+const skip = new Set(["build","_site","blogger","node_modules","missives","mailing-list.gs","watch-notes.csv"]);
 const publish = f => !path.basename(f).startsWith(".") && !f.endsWith(".md");
 for(const n of fs.readdirSync(ROOT)) if(!skip.has(n) && publish(n)) fs.cpSync(path.join(ROOT,n), path.join(OUT,n), {recursive:true, filter:publish});
 fs.mkdirSync(path.join(OUT,"posts"));
