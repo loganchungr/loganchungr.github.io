@@ -54,8 +54,11 @@ document.addEventListener("DOMContentLoaded", function(){
     var t = (u.searchParams.get("t") || u.searchParams.get("start") || "").match(/^(?:(\d+)h)?(?:(\d+)m)?(?:(\d+)s?)?$/);
     var start = t ? (+t[1] || 0) * 3600 + (+t[2] || 0) * 60 + (+t[3] || 0) : 0;
     var box = document.createElement("div"); box.className = "yt";
-    box.innerHTML = '<iframe src="https://www.youtube-nocookie.com/embed/' + id + '?rel=0' + (start ? "&start=" + start : "") +
-      '" title="YouTube video" loading="lazy" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>';
+    var frame = document.createElement("iframe");
+    frame.src = "https://www.youtube-nocookie.com/embed/" + id + "?rel=0" + (start ? "\u0026start=" + start : "");
+    frame.title = "YouTube video"; frame.loading = "lazy"; frame.allowFullscreen = true;
+    frame.setAttribute("allow", "autoplay; encrypted-media; picture-in-picture; fullscreen");
+    box.appendChild(frame);
     return box;
   }
   function audio(u, text){
@@ -65,7 +68,8 @@ document.addEventListener("DOMContentLoaded", function(){
     try{ name = decodeURIComponent(name); }catch(e){}
     var fig = document.createElement("figure"), cap = document.createElement("figcaption"), player = document.createElement("audio");
     fig.className = "track";
-    cap.textContent = text && !/^https?:\/\//.test(text) ? text : name.replace(SOUND, "").replace(/[_+]/g, " ");
+    var custom = text ? !/^https?:\/\//.test(text) : false;
+    cap.textContent = custom ? text : name.replace(SOUND, "").replace(/[_+]/g, " ");
     player.controls = true; player.preload = "none"; player.src = u.href;
     fig.appendChild(cap); fig.appendChild(player);
     return fig;
@@ -74,7 +78,8 @@ document.addEventListener("DOMContentLoaded", function(){
   Array.prototype.forEach.call(document.querySelectorAll(".post-body p, .post-body div"), function(el){
     if(el.querySelector(BLOCKS)) return;
     var links = el.querySelectorAll("a"), text = el.textContent.trim();
-    if(links.length > 1 || links.length === 1 && links[0].textContent.trim() !== text) return;
+    if(links.length > 1) return;
+    if(links.length === 1) if(links[0].textContent.trim() !== text) return;
     var href = links.length ? links[0].href : text, u;
     if(!/^https?:\/\/\S+$/.test(href)) return;
     try{ u = new URL(href); }catch(e){ return; }
@@ -93,29 +98,34 @@ document.addEventListener("DOMContentLoaded", function(){
   }
   var empty = function(n){ return !(n.textContent || "").replace(/[\s\u00a0\u200b]/g, ""); };
   var OTHER = "iframe,audio,figure,table,ul,ol,blockquote,h1,h2,h3,h4,h5,h6,hr";
-  function blank(n){  // an empty line: whitespace, <br>, or an empty paragraph
+  function blank(n){  // an empty line: whitespace, a line break, or an empty paragraph
     if(n.nodeType === 3) return empty(n);
     if(n.nodeType !== 1) return true;
-    return empty(n) && !n.querySelector("img,video," + OTHER) && !/^(IMG|VIDEO|HR|IFRAME)$/.test(n.tagName);
+    if(!empty(n)) return false;
+    if(n.querySelector("img,video," + OTHER)) return false;
+    return !/^(IMG|VIDEO|HR|IFRAME)$/.test(n.tagName);
   }
   function photoBlock(n){  // a line that's only photos (or videos): returns them, else null
     if(n.nodeType !== 1) return null;
     if(/^(IMG|VIDEO)$/.test(n.tagName)) return [n];
-    if(n.tagName === "A" && n.children.length === 1 && n.firstElementChild.tagName === "IMG" && empty(n)) return [n];
+    if(n.tagName === "A") if(n.children.length === 1) if(n.firstElementChild.tagName === "IMG") if(empty(n)) return [n];
     if(!empty(n) || n.matches(OTHER) || n.querySelector(OTHER)) return null;
     var media = n.querySelectorAll("img,video");
     if(!media.length) return null;
     return Array.prototype.map.call(media, function(m){  // keep a photo's link to its full-size copy
-      var a = m.parentNode; return a.tagName === "A" && a.children.length === 1 ? a : m;
+      var a = m.parentNode; return a.tagName === "A" ? (a.children.length === 1 ? a : m) : m;
     });
   }
   function grids(box){
     var kids = Array.prototype.slice.call(box.childNodes), i = 0;
-    while(i < kids.length){
+    while(kids.length > i){
       var first = photoBlock(kids[i]);
-      if(!first){ if(kids[i].nodeType === 1 && !blank(kids[i]) && kids[i].querySelector("img,video")) grids(kids[i]); i++; continue; }
+      if(!first){
+        if(kids[i].nodeType === 1) if(!blank(kids[i])) if(kids[i].querySelector("img,video")) grids(kids[i]);  // look inside
+        i++; continue;
+      }
       var run = [kids[i]], cells = first.slice(), j = i + 1, gap = [];
-      for(; j < kids.length; j++){
+      for(; kids.length > j; j++){
         var more = photoBlock(kids[j]);
         if(more){ run = run.concat(gap, [kids[j]]); gap = []; cells = cells.concat(more); }
         else if(blank(kids[j])) gap.push(kids[j]);
@@ -140,21 +150,34 @@ document.addEventListener("DOMContentLoaded", function(){
      linked to some other page still goes to that page. */
   var IMAGE = /\.(jpe?g|png|gif|webp|heic|avif)(\?|$)|googleusercontent\.com|bp\.blogspot\.com/i;
   var lb = document.createElement("dialog"); lb.id = "plb"; lb.setAttribute("aria-label", "Photo");
-  lb.innerHTML = '<div class="pic"><img alt=""></div><button class="x" aria-label="Close">✕</button>' +
-    '<button class="prev" aria-label="Previous photo">←</button><button class="next" aria-label="Next photo">→</button>';
+  function part(tag, cls, label, text){
+    var n = document.createElement(tag); n.className = cls;
+    if(label) n.setAttribute("aria-label", label);
+    if(text) n.textContent = text;
+    return n;
+  }
+  var pic = part("div", "pic"); pic.appendChild(document.createElement("img"));
+  lb.appendChild(pic);
+  lb.appendChild(part("button", "x", "Close", "✕"));
+  lb.appendChild(part("button", "prev", "Previous photo", "←"));
+  lb.appendChild(part("button", "next", "Next photo", "→"));
   document.body.appendChild(lb);
   var big = lb.querySelector(".pic img"), list = [], cur = 0;
-  function full(img){ var a = img.closest("a"); return a && IMAGE.test(a.href) ? a.href : img.currentSrc || img.src; }
+  function full(img){
+    var a = img.closest("a");
+    if(a) if(IMAGE.test(a.href)) return a.href;
+    return img.currentSrc || img.src;
+  }
   function show(i){
-    if(i < 0 || i >= list.length) return;
+    if(0 > i || i >= list.length) return;
     cur = i; big.src = full(list[i]); big.alt = list[i].alt || "";
     lb.querySelector(".prev").disabled = i === 0; lb.querySelector(".next").disabled = i === list.length - 1;
-    lb.querySelector(".prev").hidden = lb.querySelector(".next").hidden = list.length < 2;
+    lb.querySelector(".prev").hidden = lb.querySelector(".next").hidden = 2 > list.length;
     if(!lb.open) lb.showModal();
   }
   document.addEventListener("click", function(ev){
-    var img = ev.target.closest && ev.target.closest(".post-body img"); if(!img) return;
-    var a = img.closest("a"); if(a && !IMAGE.test(a.href)) return;
+    var img = ev.target.closest ? ev.target.closest(".post-body img") : null; if(!img) return;
+    var a = img.closest("a"); if(a) if(!IMAGE.test(a.href)) return;
     ev.preventDefault(); ev.stopPropagation();
     list = Array.prototype.slice.call(img.closest(".post-body").querySelectorAll("img"));
     show(list.indexOf(img));
