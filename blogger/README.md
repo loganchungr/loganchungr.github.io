@@ -34,6 +34,9 @@ Pages → New page → switch to HTML view (the `<>` button) and paste in:
 - `lookout-page.html`: the calendar (title it "calendar"). It needs a Google Calendar API key; see below.
 - `about-page.html`: about you and your selected work, one row per work (title it "about")
 - `contact-page.html`: Instagram and email (title it "contact")
+- `listen-page.html`: every audio track posted to the blog, newest first, by month, in one player (title it "listen").
+  It reads the blog's own feed, so new posts' audio shows up by itself. It needs **Settings → Site feed → Allow blog
+  feed** set to **Full**.
 
 Stay in HTML view when editing these pages; switching to Compose view can mangle their scripts.
 
