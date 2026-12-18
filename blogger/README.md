@@ -70,3 +70,16 @@ a key for that:
 Because of those restrictions the key only works on your blog, for reading calendars, so it's fine for it to be in the
 page. The two calendars have to stay public, as they are now. To mark an event you're hosting or part of, start its
 title with `*` on Google Calendar, as before.
+
+## Calendar page, written by a script
+
+`calendar-sync.gs` rewrites the calendar page every hour as plain HTML (a heading per day, a line per event), straight from the two Google Calendars. It replaces `lookout-page.html`: no API key, no script on the page.
+
+1. Go to script.google.com and click **New project**. Name it "Calendar page".
+2. Delete what's in the editor and paste in all of `calendar-sync.gs`.
+3. Click the gear (**Project Settings**), tick **Show "appsscript.json" manifest file in editor**, go back to the editor, open `appsscript.json`, and replace it with `calendar-sync.appsscript.json`.
+4. Check the top of the script: `PAGE_PATH` must be your calendar page's address (open the page on the blog and copy the part from `/p/`).
+5. Pick **setup** in the function menu at the top and click **Run**. Allow it to see your calendars and manage your blog. Google may warn that the app isn't verified: click **Advanced**, then **Go to Calendar page**. It's your own script.
+6. Open the calendar page on the blog. It should now be the plain list. From here it updates within the hour whenever the calendars change.
+
+Don't edit the calendar page by hand: the script overwrites it. To change the intro text, colours or how far ahead it lists (`DAYS_AHEAD`), edit the script and run **updateCalendarPage** once. If a run fails, Google emails you the error.
