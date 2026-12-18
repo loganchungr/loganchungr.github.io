@@ -8,9 +8,9 @@
 #about-page .works{margin:0 0 2rem}
 #about-page .work{display:grid;grid-template-columns:9.5rem minmax(0,1fr);gap:1.5rem;align-items:start;padding:1.5rem 0;border-top:1px dotted var(--line)}
 #about-page .work:last-child{border-bottom:1px dotted var(--line)}
-#about-page .cover{display:block;aspect-ratio:1;overflow:hidden;border:1px dotted var(--line);transition:border-color .15s,transform .15s}
+#about-page .cover{display:block;box-sizing:border-box;padding:0;aspect-ratio:1;line-height:0;overflow:hidden;border:1px dotted var(--line);transition:border-color .15s,transform .15s}
 #about-page .cover:hover{border-color:var(--accent);transform:translateY(-2px)}
-#about-page .cover img{display:block;width:100%;height:100%;max-width:none;margin:0;object-fit:cover;cursor:pointer}
+#about-page .cover img{display:block!important;box-sizing:border-box!important;width:100%!important;height:100%!important;max-width:none!important;margin:0!important;padding:0!important;border:0!important;border-radius:0!important;background:none!important;box-shadow:none!important;object-fit:cover;cursor:pointer}
 #about-page h4{margin:0;font-size:1.1em;line-height:1.3}
 #about-page .meta{margin:.2rem 0 .7rem;color:var(--muted);font-size:.85em}
 #about-page .info p{margin:0 0 .7rem;line-height:1.6}
