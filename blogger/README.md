@@ -16,7 +16,8 @@ with `PHOTO_BASE=https://your-host/ node build/blogger-export.js`.
 ## Look and players (do this once)
 Layout → Add a Gadget → HTML/JavaScript → paste in `theme-gadget.html`, leave the title blank, Save. It styles every
 post the same way, old or new, and turns links into players. Writing a new post:
-- Photos: Insert image as usual. They show one after another, centered.
+- Photos: Insert image as usual. They show one after another, centered. Tapping one opens it full screen, with arrows
+  to the post's other photos (old posts too). If Blogger's own lightbox setting is on, turn it off.
 - YouTube: paste the link on its own line.
 - Audio: paste the Dropbox share link on its own line, as copied. It becomes a player captioned with the file's name.
   For another caption, type it on its own line and make it a link to the file.

@@ -33,8 +33,8 @@ function convert(html){
   let body = html.match(/<article>([\s\S]*)<\/article>/)[1];
   body = body.replace(/<h1>[\s\S]*?<\/h1>\s*/, "");  // the title is Blogger's
   body = body.replace(/<div class="photos(?: two)?">([\s\S]*?)<\/div>/g, "$1");  // grids become photos one after another
-  body = body.replace(/<img\b[^>]*>/g, t =>
-    `<div class="separator" style="clear: both; text-align: center;"><img alt="${qa(attr(t, "alt"))}" border="0" src="${qa(abs(attr(t, "src")))}" /></div>`);
+  body = body.replace(/<img\b[^>]*>/g, t => { const src = qa(abs(attr(t, "src")));  // linked to itself, as Blogger's editor does
+    return `<div class="separator" style="clear: both; text-align: center;"><a href="${src}"><img alt="${qa(attr(t, "alt"))}" border="0" src="${src}" /></a></div>`; });
   body = body.replace(/<video\b[^>]*><\/video>/g, t => `<video controls="" playsinline="" preload="metadata" src="${qa(abs(attr(t, "src")))}"></video>`);
   body = body.replace(/<div class="video"><iframe\b[^>]*><\/iframe><\/div>/g, t => {
     const u = new URL(attr(t, "src")), id = u.pathname.split("/").pop(), start = u.searchParams.get("start");

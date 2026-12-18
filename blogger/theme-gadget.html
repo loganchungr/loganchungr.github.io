@@ -9,7 +9,9 @@
      - Audio: paste the Dropbox share link to the .mp3 (or .m4a, .wav…) on its own line, as copied. It plays in a dotted box
        captioned with the file's name. To caption it something else, type the caption on its own line, select it and
        make it a link to the file.
-     A link inside a sentence stays a link. -->
+     A link inside a sentence stays a link.
+     Tapping a photo opens it full screen, with arrows (or ← →) to the post's other photos. If Blogger's own lightbox is
+     turned on in Settings, turn it off so the two don't both open. -->
 <style>
 .post-body img,.post-body video{display:block;max-width:100%;height:auto;margin:0 auto 1em}
 .post-body .separator a{margin-left:0!important;margin-right:0!important}
@@ -19,6 +21,19 @@
 .post-body .track figcaption{font-size:.8em;margin:0 0 .5em;overflow-wrap:anywhere}
 .post-body .track figcaption::before{content:"♪ "}
 .post-body .track audio{display:block;width:100%}
+.post-body img{cursor:zoom-in}
+#plb{border:0;padding:0;margin:0;background:transparent;width:100%;max-width:none;height:100%;max-height:none}
+#plb::backdrop{background:rgb(0 0 0/.88)}
+#plb .pic{position:fixed;inset:3rem 4rem;display:flex;align-items:center;justify-content:center}
+#plb .pic img{max-width:100%;max-height:100%;object-fit:contain;cursor:default}
+#plb button{position:fixed;background:none;border:1px dotted #888;border-radius:50%;color:#fff;font:inherit;font-size:1.2rem;width:2.6rem;height:2.6rem;cursor:pointer}
+#plb button:hover:not(:disabled){border-color:#e0675f;color:#e0675f}
+#plb button:disabled{opacity:.25;cursor:default}
+#plb button:focus:not(:focus-visible){outline:none}
+#plb .x{top:.75rem;right:1rem;border:0;font-size:1.6rem}
+#plb .prev{left:.75rem;top:50%;transform:translateY(-50%)}
+#plb .next{right:.75rem;top:50%;transform:translateY(-50%)}
+@media (max-width:40rem){#plb .pic{inset:3rem .5rem 4.5rem}#plb .prev,#plb .next{top:auto;bottom:1rem;transform:none}}
 </style>
 <script>
 document.addEventListener("DOMContentLoaded", function(){
@@ -56,6 +71,38 @@ document.addEventListener("DOMContentLoaded", function(){
     try{ u = new URL(href); }catch(e){ return; }
     var player = youtube(u) || audio(u, text);
     if(player) el.parentNode.replaceChild(player, el);
+  });
+
+  /* Lightbox: tap a photo to see it whole. A photo Blogger's editor links to its full-size copy opens that copy; a photo
+     linked to some other page still goes to that page. */
+  var IMAGE = /\.(jpe?g|png|gif|webp|heic|avif)(\?|$)|googleusercontent\.com|bp\.blogspot\.com/i;
+  var lb = document.createElement("dialog"); lb.id = "plb"; lb.setAttribute("aria-label", "Photo");
+  lb.innerHTML = '<div class="pic"><img alt=""></div><button class="x" aria-label="Close">✕</button>' +
+    '<button class="prev" aria-label="Previous photo">←</button><button class="next" aria-label="Next photo">→</button>';
+  document.body.appendChild(lb);
+  var big = lb.querySelector(".pic img"), list = [], cur = 0;
+  function full(img){ var a = img.closest("a"); return a && IMAGE.test(a.href) ? a.href : img.currentSrc || img.src; }
+  function show(i){
+    if(i < 0 || i >= list.length) return;
+    cur = i; big.src = full(list[i]); big.alt = list[i].alt || "";
+    lb.querySelector(".prev").disabled = i === 0; lb.querySelector(".next").disabled = i === list.length - 1;
+    lb.querySelector(".prev").hidden = lb.querySelector(".next").hidden = list.length < 2;
+    if(!lb.open) lb.showModal();
+  }
+  document.addEventListener("click", function(ev){
+    var img = ev.target.closest && ev.target.closest(".post-body img"); if(!img) return;
+    var a = img.closest("a"); if(a && !IMAGE.test(a.href)) return;
+    ev.preventDefault(); ev.stopPropagation();
+    list = Array.prototype.slice.call(img.closest(".post-body").querySelectorAll("img"));
+    show(list.indexOf(img));
+  }, true);
+  lb.querySelector(".x").onclick = function(){ lb.close(); };
+  lb.querySelector(".prev").onclick = function(){ show(cur - 1); };
+  lb.querySelector(".next").onclick = function(){ show(cur + 1); };
+  lb.addEventListener("click", function(ev){ if(ev.target === lb || ev.target.className === "pic") lb.close(); });
+  lb.addEventListener("keydown", function(ev){
+    if(ev.key === "ArrowLeft"){ ev.preventDefault(); show(cur - 1); }
+    if(ev.key === "ArrowRight"){ ev.preventDefault(); show(cur + 1); }
   });
 });
 </script>
