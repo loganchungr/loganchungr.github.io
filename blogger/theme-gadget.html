@@ -43,6 +43,14 @@
 #comments .comments-content .comment-replies .comment{border-bottom:0}
 #comments .continue{border-top:0!important}
 #comments iframe{filter:invert(.93) hue-rotate(180deg);background:#fff;border:0!important}
+.post-body.cut{max-height:32em;overflow:hidden;position:relative}
+.post-body.cut.fits{max-height:none;overflow:visible}
+.post-body.cut::after{content:"";position:absolute;left:0;right:0;bottom:0;height:5em;background:linear-gradient(rgb(18 22 30/0),#12161e);pointer-events:none}
+.post-body.cut.fits::after{display:none}
+.more-link{margin:.6em 0 0}
+.more-link a{color:#ff948f;text-decoration:none}
+.more-link a:hover{text-decoration:underline dotted}
+.post-body.cut.fits+.more-link{display:none}
 /*]]>*/</style>
 <script>//<![CDATA[
 document.addEventListener("DOMContentLoaded", function(){
@@ -192,6 +200,18 @@ document.addEventListener("DOMContentLoaded", function(){
   lb.addEventListener("keydown", function(ev){
     if(ev.key === "ArrowLeft"){ ev.preventDefault(); show(cur - 1); }
     if(ev.key === "ArrowRight"){ ev.preventDefault(); show(cur + 1); }
+  });
+
+  if(!/\.html$/.test(location.pathname)) Array.prototype.forEach.call(document.querySelectorAll(".post-outer"), function(po){
+    var body = po.querySelector(".post-body"), a = po.querySelector(".post-title a") || po.querySelector("a.timestamp-link");
+    if(!body || !a || po.querySelector(".jump-link")) return;
+    body.classList.add("cut");
+    var more = document.createElement("p"), link = document.createElement("a");
+    more.className = "more-link"; link.href = a.href; link.textContent = "read more \u2192";
+    more.appendChild(link); body.parentNode.insertBefore(more, body.nextSibling);
+    function check(){ if(body.classList.contains("fits")) return; if(body.scrollHeight - body.clientHeight > 24) return; body.classList.add("fits"); }
+    function recheck(){ body.classList.remove("fits"); check(); }
+    check(); body.addEventListener("load", recheck, true); window.addEventListener("load", recheck);
   });
 });
 //]]></script>
