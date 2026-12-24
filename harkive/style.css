@@ -6,7 +6,6 @@
   --cream: #f3e6cd;
   --tan: #d6bf9e;
   --red: #a3262a;
-  --berry: #d4544c;
   --green: #2f5d3a;
   --pine: #1f4029;
 }
@@ -18,10 +17,7 @@
 body {
   margin: 0;
   padding: 0 20px 96px;
-  background:
-    radial-gradient(ellipse 900px 620px at 50% 0, #6b341a80, transparent),
-    repeating-linear-gradient(90deg, #0000 0 3px, #0000000f 3px 4px, #0000 4px 11px, #ffd9a006 11px 12px),
-    var(--wood);
+  background: var(--wood);
   color: var(--cream);
   font: 20px/1.5 "EB Garamond", Garamond, Georgia, serif;
 }
@@ -65,7 +61,6 @@ summary {
   justify-content: space-between;
   min-height: 48px;
   padding: 8px 18px;
-  border: 1px solid var(--berry);
   border-radius: 4px;
   background: var(--red);
   cursor: pointer;
@@ -108,7 +103,6 @@ details ul {
   border: 1px solid var(--edge);
   border-radius: 4px;
   background: var(--plank);
-  box-shadow: 0 16px 40px #000000a0;
   list-style: none;
 }
 
@@ -139,15 +133,13 @@ h2 {
 article {
   margin-top: 32px;
   padding: 20px 20px 24px;
-  border: 1px solid var(--edge);
-  border-bottom: 3px solid var(--red);
+  border: 1px solid var(--red);
   border-radius: 4px;
   background: var(--plank);
-  box-shadow: 0 8px 24px #00000050;
 }
 
 article:nth-of-type(even) {
-  border-bottom-color: var(--green);
+  border-color: var(--green);
 }
 
 article img,
@@ -170,13 +162,13 @@ article iframe {
   place-items: center;
   aspect-ratio: 3 / 2;
   border-radius: 2px;
-  background: radial-gradient(ellipse at 50% 110%, #a8502a, #6b1f1c 45%, #35120f);
+  background: #5c1f1d;
   font-style: italic;
 }
 
 article:nth-of-type(even) .media {
   aspect-ratio: 16 / 9;
-  background: radial-gradient(ellipse at 50% 110%, #57804a, #28502f 45%, #12291a);
+  background: var(--pine);
 }
 
 article .media.audio {
