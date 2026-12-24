@@ -8,6 +8,7 @@ body{min-width:0!important}
 }
 @media (max-width:800px){
 body{padding:0!important}
+#navbar,.navbar.no-items{display:none!important;height:0!important}
 .content-inner{padding:0!important}
 .content-outer{box-shadow:none!important}
 .body-fauxcolumn-outer .cap-top{display:none}
