@@ -51,9 +51,26 @@
 .more-link a{color:#ff948f;text-decoration:none}
 .more-link a:hover{text-decoration:underline dotted}
 .post-body.cut.fits+.more-link{display:none}
+.side-toggle{display:none}
+@media (max-width:800px){
+.main-inner .columns-inner{display:flex!important;flex-direction:column}
+.main-inner .column-right-outer{order:-1;margin:0 18px 18px!important;padding:0!important;border:0!important}
+.side-toggle{display:flex;width:100%;justify-content:space-between;align-items:center;box-sizing:border-box;min-height:44px;margin:0;padding:.7em .9em;font:inherit;font-size:14px;color:#ff948f;background:none;border:1px dotted #303949;border-radius:0;cursor:pointer}
+.side-toggle::after{content:"\25BE"}
+.open>.side-toggle::after{content:"\25B4"}
+.main-inner .column-right-outer:not(.open)>.column-right-inner{display:none!important}
+.main-inner .column-right-outer.open>.column-right-inner{padding:16px 0 0!important}
+}
 /*]]>*/</style>
 <script>//<![CDATA[
 document.addEventListener("DOMContentLoaded", function(){
+  var side = document.querySelector(".main-inner .column-right-outer");
+  if(side){
+    var tb = document.createElement("button");
+    tb.type = "button"; tb.className = "side-toggle"; tb.textContent = "search \u00b7 archive"; tb.setAttribute("aria-expanded", "false");
+    tb.onclick = function(){ var o = side.classList.toggle("open"); tb.setAttribute("aria-expanded", o ? "true" : "false"); };
+    side.insertBefore(tb, side.firstChild);
+  }
   if(location.pathname.indexOf("/p/") === 0) if(location.pathname !== "/p/log.html"){ var fd = document.querySelector(".blog-feeds"); if(fd) fd.style.display = "none"; }
   if(location.pathname !== "/p/talk.html"){ var cm = document.getElementById("comments"); if(cm) cm.style.display = "none"; }
   var SOUND = /\.(mp3|m4a|aac|wav|ogg|oga|opus|flac)$/i, BLOCKS = "p,div,li,ul,ol,blockquote,h1,h2,h3,h4,h5,h6,table,img,iframe,video,audio,figure";
