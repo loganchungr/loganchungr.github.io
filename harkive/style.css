@@ -3,10 +3,9 @@
   --wood: #24150c;
   --plank: #342015;
   --edge: #a07a35;
-  --cream: #f3e6cd;
-  --tan: #d6bf9e;
-  --red: #5c1f1d;
-  --green: #1f4029;
+  --text: #eadfce;
+  --red: #dc5a50;
+  --green: #7fb069;
 }
 
 * {
@@ -17,8 +16,8 @@ body {
   margin: 0;
   padding: 0 20px 96px;
   background: var(--wood);
-  color: var(--cream);
-  font: 20px/1.5 "EB Garamond", Garamond, Georgia, serif;
+  color: var(--text);
+  font: 17px/1.5 "EB Garamond", Garamond, Georgia, serif;
 }
 
 header,
@@ -28,8 +27,7 @@ main {
 }
 
 h1,
-h2,
-h3 {
+h2 {
   margin: 0;
   font-family: "Philosopher", Georgia, serif;
   line-height: 1.15;
@@ -37,25 +35,28 @@ h3 {
 }
 
 header {
-  padding-top: 56px;
+  padding-top: 40px;
 }
 
 h1 {
-  font-size: clamp(52px, 13vw, 84px);
-  margin-bottom: 28px;
+  font-size: 48px;
+  margin-bottom: 24px;
   line-height: 1;
   text-align: center;
 }
 
-h2 {
-  margin: 56px 0 28px;
-  font-size: clamp(32px, 7vw, 42px);
-  text-align: center;
+a {
+  color: var(--red);
+}
+
+summary,
+a[aria-current] {
+  color: var(--green);
 }
 
 article {
-  margin-top: 32px;
-  padding: 20px 20px 24px;
+  margin-top: 24px;
+  padding: 20px;
   border: 1px solid var(--edge);
   border-radius: 4px;
   background: var(--plank);
@@ -81,13 +82,13 @@ article iframe {
   place-items: center;
   aspect-ratio: 3 / 2;
   border-radius: 2px;
-  background: var(--red);
+  background: #5c1f1d;
   font-style: italic;
 }
 
 article:nth-of-type(even) .media {
   aspect-ratio: 16 / 9;
-  background: var(--green);
+  background: #1f4029;
 }
 
 article .media.audio {
@@ -102,7 +103,6 @@ article .media.tall {
 .writing {
   padding: 12px 12px 20px;
   border-bottom: 1px solid var(--edge);
-  font-size: 23px;
 }
 
 .writing p {
@@ -113,12 +113,19 @@ article .media.tall {
   margin-bottom: 0;
 }
 
-h3 {
-  margin-top: 20px;
-  font-size: 26px;
+h2 {
+  margin-top: 16px;
+  font-size: 20px;
 }
 
 article > p {
   margin: 6px 0 0;
-  color: var(--tan);
+}
+
+article > p + p {
+  margin-top: 0.8em;
+}
+
+article > p:first-child {
+  margin-top: 0;
 }
